@@ -1,0 +1,49 @@
+#!/bin/bash
+# kvs-remote.sh.example : copy to tools/remote/kvs-remote.sh if driving a Windows PC from a Linux remote mirror.
+# ONLY for the remote mirror. In a session running on the Windows PC itself, run the commands in place (see CLAUDE.md, Runtime environment).
+# The server only edits text. Every render, generation, cutout and encode runs on the Windows PC.
+#
+# Required env vars when using this wrapper:
+#   export KVS_ROOT_WIN='D:\path\to\kvs-dossier'
+#   export KVS_SSH='/path/to/pc-ssh'          # default: ssh pc
+#   export KVS_UV='uv'                        # or full path to uv.exe on the PC
+#
+#   tools/remote/kvs-remote.sh push <paths...>          mirror -> PC   (relative to the project root)
+#   tools/remote/kvs-remote.sh pull <pc subdir> <local dir> <files...>   PC -> here (small files: JSON, contact sheets)
+#   tools/remote/kvs-remote.sh run  <pc subdir, . = project root> <command line>   run inside the PC project
+#   tools/remote/kvs-remote.sh py   <tool.py args...>   run a tools/*.py with uv on the PC from the project root
+#   tools/remote/kvs-remote.sh up                       is the PC reachable?
+#
+# Windows notes:
+#   - call ssh with stdin closed (< /dev/null) or a long render can take the session down with it
+#   - the routing ledger lives on the PC only (push skips it)
+#   - .bat files cannot `cd` into a path with non-ASCII characters reliably; pass the command line directly
+#   - ffmpeg on Windows has no glob input; use tools/sheet.py or frame_inspector.py for contact sheets
+#   - set PYTHONUTF8=1 for every Python call
+set -euo pipefail
+ROOT_WIN="${KVS_ROOT_WIN:?Set KVS_ROOT_WIN to your Windows repo root}"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SSH="${KVS_SSH:-ssh pc}"
+UV="${KVS_UV:-uv}"
+wait_up() {
+  local i
+  for i in $(seq 1 16); do
+    timeout 14 "$SSH" 'echo up' < /dev/null > /dev/null 2>&1 && return 0
+    [ "$i" = 1 ] && echo "kvs-remote: link to the PC is down, waiting for it..." >&2
+    sleep 6
+  done
+  echo "kvs-remote: the PC is still unreachable; stop and tell the user" >&2
+  exit 255
+}
+again() { local n; for n in 1 2 3; do wait_up; "$@" && return 0; echo "kvs-remote: attempt $n failed" >&2; done; return 1; }
+do_push() { cd "$HERE"; tar cf - --exclude=node_modules --exclude=out --exclude=audit --exclude=.route_state.json "$@" | "$SSH" "cd /d \"$ROOT_WIN\" && tar xf -"; }
+do_pull() { local d="$1" l="$2"; shift 2; mkdir -p "$l"; "$SSH" "cd /d \"$ROOT_WIN\" && cd /d \"$d\" && tar cf - $*" < /dev/null | tar xf - -C "$l"; }
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  up)   timeout 25 "$SSH" 'echo up' < /dev/null ;;
+  push) again do_push "$@" ;;
+  pull) again do_pull "$@" ;;
+  run)  wait_up; d="$1"; shift; "$SSH" "cd /d \"$ROOT_WIN\\$d\" && $*" < /dev/null ;;
+  py)   wait_up; "$SSH" "cd /d \"$ROOT_WIN\" && set PYTHONUTF8=1&& $UV run --project tools python tools\\$*" < /dev/null ;;
+  *)    sed -n '2,15p' "$0"; exit 2 ;;
+esac

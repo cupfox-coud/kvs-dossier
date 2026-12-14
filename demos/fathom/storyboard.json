@@ -1,0 +1,326 @@
+{
+ "version": 1,
+ "title": "FATHOM",
+ "fps": 30,
+ "frames": 990,
+ "bpm": 120,
+ "figurative": true,
+ "beat_notes": "15 frames per beat, 60 per bar. Beats on multiples of 15. Lift at f240, vacuum f453-480, DROP at f480, landing impact at f840.",
+ "acts": [
+  {
+   "id": "ACT1",
+   "name": "SOUNDING",
+   "f0": 0,
+   "f1": 240,
+   "owner": "act-builder #1",
+   "file": "src/acts/Act1.tsx",
+   "shots": [
+    {
+     "id": "1A",
+     "f0": 0,
+     "f1": 60,
+     "role": "CODE_NATIVE",
+     "tk66_share": 0,
+     "assets": [],
+     "arsenal": [
+      "Stage3D(shadows)",
+      "StarDial(compassOrders: 4, 4, 8 and 16 points over a printed dial, hub with a lamp)",
+      "act1/Chart (DepthChart, DepthTape, TideTable, NeatLine, SonarPings)",
+      "KineticLine",
+      "TacticalHUD",
+      "Grain"
+     ],
+     "beats": "ping 1 on f0: one needle on a printed dial, lamp lit. The needle splits into N E S W by f12; every beat opens the next order of points from under the last (8 on f15, 16 on f30, 32 on f45) while the instrument clicks round against its dial. A survey track runs from the depth tape over three stations to the hub. Depth 0000. Lime only on the ping and the lamp.",
+     "layout": "compass right of centre on one tinted bank, a single coast line crosses the sheet; opaque depth figures lower left; the field above them stays empty"
+    },
+    {
+     "id": "1A-macro",
+     "f0": 60,
+     "f1": 120,
+     "role": "CODE_NATIVE",
+     "tk66_share": 0,
+     "assets": [],
+     "arsenal": [
+      "Stage3D(shadows)",
+      "StarDial (same body, macro lens)",
+      "ImpactFrames(duotone)",
+      "DepthTape"
+     ],
+     "beats": "hard cut on ping 2 (f60) with a two-ink impact frame: the same instrument from a hand's breadth away. The lens takes a new stop on every beat (f60, 75, 90, 105), round the blades and down toward the lamp, a slam and a creep each time; on the last stop the long blade lies level and points at the reading on the depth tape. The depth figures start to run",
+     "layout": "dial enters from the left and cuts into the giant depth figures, one caption hangs under the last figure; the lower right stays empty"
+    },
+    {
+     "id": "1B",
+     "f0": 120,
+     "f1": 240,
+     "role": "CODE_NATIVE",
+     "tk66_share": 0,
+     "assets": [],
+     "arsenal": [
+      "Stage3D(shadows)",
+      "VoxelWord('FATHOM' then '测深'): a word as pillars of seabed, the film's own part",
+      "PolygonTunnel(sides 4 = pressure shaft) + act1/Shaft (depth marks on its rings, sound rings in the plane of the floor)",
+      "DepthTape x2",
+      "TacticalHUD",
+      "SpeedLines",
+      "ImpactFrames(primary, negative-card)",
+      "Shake"
+     ],
+     "beats": "hard cut on f120: FATHOM lands as flat tiles; from f135 the sound wave drives the pillars up out of the floor, centre first. The camera stands somewhere else on every beat (f135, 150, 165, then 180, 195, 210), a slam and a creep each time, so the walls of the letters turn. A ring runs out over the floor on each beat and crosses the letters as a raised terrace. Swap to 测深 on the bar f180 with a two-ink impact frame; negative card on f225, the word bursts and the camera falls down the shaft; the white frame at f240 belongs to ACT2",
+     "layout": "the word as a standing model in front of a square shaft that recedes off axis; read-outs in ruled title blocks in the four corners, black water between them"
+    }
+   ]
+  },
+  {
+   "id": "ACT2",
+   "name": "DESCENT",
+   "f0": 240,
+   "f1": 453,
+   "owner": "act-builder #2",
+   "file": "src/acts/Act2.tsx",
+   "shots": [
+    {
+     "id": "2A",
+     "f0": 240,
+     "f1": 330,
+     "role": "TK66_CLIP",
+     "tk66_share": 1,
+     "assets": [
+      "clip_descent.mp4"
+     ],
+     "enhancements": [
+      "impact: the clip as two printed negatives (fog, then ink) before it moves",
+      "dressed 2.35 bars that breathe on the beat, soundings column and counter between them",
+      "sonar lens (line-art print) locked to the helmet frame by frame",
+      "type field rushing up past the lens, near glyphs blurred, pan against the picture",
+      "re-composition on chart paper: one water column with 下潜, then five strips in five prints at five moments of the fall"
+     ],
+     "arsenal": [
+      "Media",
+      "ShaderLayer(lens ellipse lineart; stencil, lineart, blueprint prints)",
+      "Letterbox",
+      "TacticalHUD",
+      "ImpactFrames",
+      "act2/Field (rising type)",
+      "act2/track (registration to the clip)"
+     ],
+     "beats": "impact on f240 (lift): two printed frames, then the widescreen fall. f255 lens jumps onto the helmet. f270 the frame re-cuts into one column on chart paper, 下 / 潜. f285 positive to negative. f300 (bar) five strips, five prints. f315 the strips change width and print.",
+     "layout": "widescreen with a giant outlined counter, then three chart-paper columns, then five full-height strips; never the bare clip"
+    },
+    {
+     "id": "2B",
+     "f0": 330,
+     "f1": 405,
+     "role": "SANDWICH",
+     "tk66_share": 0,
+     "assets": [
+      "plate_trench.jpg",
+      "hero_a.png"
+     ],
+     "arsenal": [
+      "SandwichStage (printed twice with one camera: painting and blueprint)",
+      "SandwichText('FATHOM')",
+      "Halo",
+      "Bokeh(marine snow)",
+      "TacticalHUD",
+      "ShaderLayer(blueprint) inside a slanted scan band",
+      "act2/Furniture (call-outs)"
+     ],
+     "beats": "the strips of 2A roll over like counter drums into the sandwich on f330 (bar). Giant FATHOM stands behind the diver, partly covered by the body. f360 to f390 a scan band steps down the suit, one part per half-beat: inside it all four layers are an engineering drawing, behind it the letters stay as outlines and each part keeps its call-out. f390 the camera starts its fall into the visor.",
+     "layout": "four layers: trench plate / FATHOM + sonar halo / hero_a centre / marine snow, call-outs, depth plate lower left"
+    },
+    {
+     "id": "2C",
+     "f0": 405,
+     "f1": 453,
+     "role": "TK66_CLIP",
+     "tk66_share": 1,
+     "assets": [
+      "clip_visor.mp4"
+     ],
+     "enhancements": [
+      "two plates with the depth printed across them shut over the picture and frame it as a slit",
+      "line-art print lens locked to one eye, reticle locked to the other",
+      "the plates and the picture shear into two halves in two prints on f435",
+      "everything collapses into one hairline for the vacuum"
+     ],
+     "arsenal": [
+      "Media",
+      "ShaderLayer(lens ellipse lineart)",
+      "act2/track (irises)",
+      "act2/Furniture (reticle, rulers)"
+     ],
+     "beats": "cut on f405 (beat) on closed lashes while the counter runs to 10 994. Eyes open on the bar f420 and the numerals flash. f435 the frame shears. Closed to a line by f450.",
+     "layout": "a slit between split giant numerals; reticle on one eye, print lens on the other; tiny read-outs on the plate edges"
+    }
+   ]
+  },
+  {
+   "id": "ACT3",
+   "name": "CONTACT",
+   "f0": 453,
+   "f1": 840,
+   "owner": "act-builder #3",
+   "file": "src/acts/Act3.tsx",
+   "shots": [
+    {
+     "id": "3V",
+     "f0": 453,
+     "f1": 480,
+     "role": "CODE_NATIVE",
+     "tk66_share": 0,
+     "assets": [],
+     "arsenal": [
+      "act3/ShotVacuum",
+      "Grain"
+     ],
+     "beats": "VACUUM f453 to f480. The hairline of the closed eye runs back to a point; on f465 the point is the ping: one lime ring, no answer. Nothing else moves.",
+     "layout": "almost empty on purpose; density returns on f480"
+    },
+    {
+     "id": "3A",
+     "f0": 480,
+     "f1": 540,
+     "role": "FLASH",
+     "tk66_share": 0.12,
+     "assets": [
+      "clip_visor.mp4",
+      "hero_a.png",
+      "hero_b.png"
+     ],
+     "arsenal": [
+      "ShaderLayer(benday, stencil, blueprint, hatch, pixel, riso, ascii, silhouette)",
+      "act3/fx ClipFx",
+      "act3/ShotFlash",
+      "Shake"
+     ],
+     "beats": "DROP on f480, then 8 cuts on the half-beats (f480, 488, 495, 503, 510, 518, 525, 533): eight posters that speak one line: ECHO / 回声 / SOME- / THING / DOWN / THERE / ANS- / WERS.",
+     "layout": "neighbouring cuts never share a ground, a scale or a side: macro eye, full figure, x-ray blueprint, her face on hanging sounding strips, 8-bit seabed, tiny diver on a lead line, ASCII bust, line-cut figure with the lamp in colour",
+     "enhancements": [
+      "the only clip cut (7 frames) goes through the style shader: a Ben-Day print of the eye",
+      "the iris and the lime ring are redrawn in code over the footage, with a read-out",
+      "a band of ruler and giant type (ECHO, three printings) across the foot of the frame"
+     ]
+    },
+    {
+     "id": "3B",
+     "f0": 540,
+     "f1": 630,
+     "role": "TK66_CLIP",
+     "tk66_share": 1,
+     "assets": [
+      "clip_bloom.mp4"
+     ],
+     "enhancements": [
+      "the clip is printed in the film's inks; the bright bells pass in front of the giant CONTACT (type between the layers of the clip)",
+      "sonar window with ring steps along the word, two letters per beat, showing the negative print",
+      "on f600 (bar) the sheet is cut into five sliding panels, positive and negative alternating"
+     ],
+     "arsenal": [
+      "act3/fx ClipFx(grade, key, plate)",
+      "act3/kit (type, rulers)",
+      "ImpactFrames"
+     ],
+     "beats": "cut on f540 (bar) with CONTACT. The window jumps on every beat. f600 five panels, f615 they swap.",
+     "layout": "CONTACT full width, outline in the positive world, solid in the negative; jellyfish in front of and behind the letters"
+    },
+    {
+     "id": "3C",
+     "f0": 630,
+     "f1": 690,
+     "role": "CODE_NATIVE",
+     "tk66_share": 0,
+     "assets": [],
+     "arsenal": [
+      "act3/ShotTitle (kinetic type, rhombille cube wall)",
+      "act3/kit"
+     ],
+     "beats": "one sentence, one poster per beat: f630 10 994 (METRES, data row), f645 METRES cut into sliding slabs, f660 BELOW in a wall of isometric cubes rolling in from the left, f675 every cube turns a third of a circle and swaps the inks; from f683 the wall opens cube by cube round the diver's helmet, on a frozen first frame of the next shot, and is gone by f692.",
+     "layout": "full-bleed type on every beat; no picture"
+    },
+    {
+     "id": "3D",
+     "f0": 690,
+     "f1": 780,
+     "role": "SANDWICH",
+     "tk66_share": 0.5,
+     "assets": [
+      "clip_trench.mp4",
+      "hero_b.png"
+     ],
+     "enhancements": [
+      "four-layer sandwich: clip / lit numerals and floor ring / hero cutout relit by her lantern / snow, notation, instruments",
+      "x-ray band: the same scene as a blueprint on a teal sheet crosses her on f750",
+      "the frame cracks along the slant on f765 and its slices slide apart"
+     ],
+     "arsenal": [
+      "SandwichStage(back = clip_trench)",
+      "act3/fx LitHero (halftone lamp light, rim on the key side, swaying hoses)",
+      "ShaderLayer(blueprint)",
+      "act3/kit",
+      "act3/slant",
+      "Shake",
+      "ImpactFrames"
+     ],
+     "beats": "cut on f690 (bar), full figure. f720 the camera slams to the waist. f750 she is thrown to the left and the x-ray band comes in. f765 the picture cracks; gone by f780.",
+     "layout": "hero_b holding the lantern right of centre in front of 10994, every figure of the number in frame, her light and her shadow on the figures"
+    },
+    {
+     "id": "3E",
+     "f0": 780,
+     "f1": 840,
+     "role": "PANELS",
+     "tk66_share": 0.4,
+     "assets": [
+      "clip_descent.mp4",
+      "clip_bloom.mp4",
+      "hero_a.png",
+      "hero_b.png"
+     ],
+     "enhancements": [
+      "four slanted panels re-cut on every beat, gutters printed",
+      "each clip panel is graded or printed, hero panels change print between beats",
+      "giant word per beat: DIVER, LIGHT, NAME?"
+     ],
+     "arsenal": [
+      "act3/ShotPanels",
+      "act3/slant (reel)",
+      "act3/fx ClipFx",
+      "ShaderLayer(riso, stencil, lineart, hatch, silhouette)"
+     ],
+     "beats": "the slices of 3D become the panels on f780. f795 DIVER, f810 LIGHT, f825 NAME?; the gutters open to white and land on f840.",
+     "layout": "4 slanted panels: clip_descent / hero_a / clip_bloom / hero_b; one panel takes the sheet on every beat"
+    }
+   ]
+  },
+  {
+   "id": "ACT4",
+   "name": "DOSSIER",
+   "f0": 840,
+   "f1": 990,
+   "owner": "act-builder #3",
+   "file": "src/acts/Act4.tsx",
+   "shots": [
+    {
+     "id": "4A",
+     "f0": 840,
+     "f1": 990,
+     "role": "CARD",
+     "tk66_share": 0,
+     "assets": [
+      "hero_a.png",
+      "hero_b.png"
+     ],
+     "arsenal": [
+      "act4/Dossier (sheet on one 104 px grid: radar, log, echo trace, title, 7-sided porthole)",
+      "act3/fx LitHero",
+      "ShaderLayer(stencil, blueprint)",
+      "Grain"
+     ],
+     "beats": "impact f840: FATHOM alone fills the sheet. f855 it locks into its cell while the dossier prints round it. f870 negative (stencil), f885 blueprint, f900 (bar) positive with 测深者 inked in, f915 stamped, settled by f930. Then only the instruments move until f990.",
+     "layout": "strict grid; left two thirds: radar of 6 axes, log table, echo trace, title, name; right third: 7-sided porthole with hero_a stepping out of it, stamp"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+Portrait 2:3 character illustration, a single full-body figure isolated on a flat chroma background, made as a cutout asset.
+
+STYLE (mandatory): graphic-novel ink illustration, confident black contour, flat cel shading in two steps, subtle risograph grain; semi-realistic proportions; limited palette of deep ink navy, sonar teal, pale fog-glass, tiny lime-yellow luminous accents; NOT anime, NOT photoreal, NOT 3D render. No red, no orange, no cream, no brass or gold anywhere.
+
+CHARACTER (mandatory): THE SOUNDER: a deep-sea surveyor in an articulated hard-shell atmospheric diving suit, spherical glass helmet with a brass-free dark collar ring, a faint face behind the glass, long trailing umbilical hoses, ribbon-like stabiliser fins streaming from shoulders and hips, a hand-held sounding lantern with a lime glow.
+
+POSE: the figure floats upright in open water, facing the viewer, sinking slowly. Arms slightly open away from the body, relaxed. The sounding lantern hangs lowered in the figure's left hand (on the right side of the picture), its small lime-yellow glow is the only luminous accent. Legs loose, toes pointing down. Two or three long umbilical hoses and the ribbon-like stabiliser fins from shoulders and hips all stream UPWARD above the figure in long curves, as if the diver is sinking and the water pulls them up. The suit is painted in deep ink navy and sonar teal with pale fog-glass highlights; the helmet glass is pale teal with a faint, calm human face behind it.
+
+FRAMING: the whole figure, including the helmet, both hands, both feet, the lantern and the very tips of every hose and ribbon, is completely inside the frame with a clear empty margin on all four sides (about 8 percent). Nothing is cropped or touches the edge. Figure centred.
+
+BACKGROUND: one perfectly flat, even, pure magenta colour (#FF00FF) filling the entire canvas. No gradient, no vignette, no texture or grain on the background, no floor, no cast shadow, no bubbles, no water particles, no light rays, no border, no text, no signature. No magenta or pink reflections, tints or rim light on the suit, glass, hoses or ribbons; the character contains no magenta or pink at all. Crisp clean contour edge between character and background.

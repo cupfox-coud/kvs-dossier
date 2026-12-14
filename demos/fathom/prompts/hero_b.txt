@@ -1,0 +1,13 @@
+Portrait 2:3 character illustration, a single full-body figure isolated on a flat chroma background, made as a cutout asset.
+
+Image 1 is the character and style reference: draw exactly the same character (same diving suit design, same helmet, same colours, same lantern) in exactly the same drawing style, line weight, shading and palette as Image 1. Change only the pose and view angle described below.
+
+STYLE (mandatory): graphic-novel ink illustration, confident black contour, flat cel shading in two steps, subtle risograph grain; semi-realistic proportions; limited palette of deep ink navy, sonar teal, pale fog-glass, tiny lime-yellow luminous accents; NOT anime, NOT photoreal, NOT 3D render. No red, no orange, no cream, no brass or gold anywhere.
+
+CHARACTER (mandatory): THE SOUNDER: a deep-sea surveyor in an articulated hard-shell atmospheric diving suit, spherical glass helmet with a brass-free dark collar ring, a faint face behind the glass, long trailing umbilical hoses, ribbon-like stabiliser fins streaming from shoulders and hips, a hand-held sounding lantern with a lime glow.
+
+POSE: dynamic three-quarter view. The figure leans forward toward the viewer, swimming or lunging. The right arm is thrust toward the viewer and upward, holding the sounding lantern high, strongly foreshortened so the lantern and gauntlet are large in the upper part of the picture; the lantern has a small lime-yellow glow. The other arm trails back for balance. Legs trail behind. Umbilical hoses and ribbon-like stabiliser fins whip behind the figure in energetic curves. The spherical glass helmet is clearly visible and large enough to read, with the faint face behind the glass looking at the viewer.
+
+FRAMING: the whole figure, including helmet, both hands, both feet, the lantern and the tips of every hose and ribbon, is completely inside the frame with a clear empty margin on all four sides (about 8 percent). Nothing is cropped or touches the edge.
+
+BACKGROUND: one perfectly flat, even, pure magenta colour (#FF00FF) filling the entire canvas. No gradient, no vignette, no texture or grain on the background, no floor, no cast shadow, no bubbles, no water particles, no light rays, no border, no text, no signature. No magenta or pink reflections, tints or rim light on the suit, glass, hoses or ribbons; the character contains no magenta or pink at all. Crisp clean contour edge between character and background.

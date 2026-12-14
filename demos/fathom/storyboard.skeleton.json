@@ -1,0 +1,145 @@
+{
+ "version": 1,
+ "fps": 30,
+ "frames": 1005,
+ "bpm": 120.003,
+ "ratio_gate": {
+  "code_native_plus_sandwich_plus_shader": [
+   0.5,
+   0.7
+  ],
+  "tk66_share": [
+   0.25,
+   0.45
+  ],
+  "max_naked_tk66_seconds": 3.5
+ },
+ "acts": [
+  {
+   "id": "01-intro",
+   "f0": 0,
+   "f1": 240,
+   "seconds": 8.0,
+   "energy": 0.205,
+   "bars": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "intent": "ACT I  hook: code-native sculpture / symbol field, low density, one accent hit",
+   "shots": [
+    {
+     "id": "01-intro-s1",
+     "f0": 0,
+     "f1": 240,
+     "role": "TODO CODE_NATIVE | SANDWICH | TK66_CLIP+2 | FLASH | CARD",
+     "assets": [],
+     "arsenal": [],
+     "cut_on": "bar",
+     "notes": "TODO"
+    }
+   ]
+  },
+  {
+   "id": "02-lift",
+   "f0": 240,
+   "f1": 453,
+   "seconds": 7.1,
+   "energy": 0.572,
+   "bars": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "intent": "ACT II lift: first full-energy passage; sandwich hero shots, a TK66 slice with 2 code enhancements",
+   "shots": [
+    {
+     "id": "02-lift-s1",
+     "f0": 240,
+     "f1": 453,
+     "role": "TODO CODE_NATIVE | SANDWICH | TK66_CLIP+2 | FLASH | CARD",
+     "assets": [],
+     "arsenal": [],
+     "cut_on": "bar",
+     "notes": "TODO"
+    }
+   ]
+  },
+  {
+   "id": "03-vacuum",
+   "f0": 453,
+   "f1": 480,
+   "seconds": 0.9,
+   "energy": 0.097,
+   "bars": [],
+   "intent": "VACUUM: drop the energy. One held image, letterbox closing, near silence. No new elements",
+   "shots": [
+    {
+     "id": "03-vacuum-s1",
+     "f0": 453,
+     "f1": 480,
+     "role": "TODO CODE_NATIVE | SANDWICH | TK66_CLIP+2 | FLASH | CARD",
+     "assets": [],
+     "arsenal": [],
+     "cut_on": "bar",
+     "notes": "TODO"
+    }
+   ]
+  },
+  {
+   "id": "04-drop",
+   "f0": 480,
+   "f1": 780,
+   "seconds": 10.0,
+   "energy": 0.736,
+   "bars": [
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "intent": "ACT III drop: impact frames, 5-9 multi-style flash cuts, lens transitions, densest motion",
+   "shots": [
+    {
+     "id": "04-drop-s1",
+     "f0": 480,
+     "f1": 780,
+     "role": "TODO CODE_NATIVE | SANDWICH | TK66_CLIP+2 | FLASH | CARD",
+     "assets": [],
+     "arsenal": [],
+     "cut_on": "bar",
+     "notes": "TODO"
+    }
+   ]
+  },
+  {
+   "id": "05-landing",
+   "f0": 780,
+   "f1": 1005,
+   "seconds": 7.5,
+   "energy": 0.359,
+   "bars": [
+    13,
+    14,
+    15,
+    16
+   ],
+   "intent": "ACT V  landing: high-density dossier card / title lockup, held 3 s+ with micro-drift",
+   "shots": [
+    {
+     "id": "05-landing-s1",
+     "f0": 780,
+     "f1": 1005,
+     "role": "TODO CODE_NATIVE | SANDWICH | TK66_CLIP+2 | FLASH | CARD",
+     "assets": [],
+     "arsenal": [],
+     "cut_on": "bar",
+     "notes": "TODO"
+    }
+   ]
+  }
+ ]
+}

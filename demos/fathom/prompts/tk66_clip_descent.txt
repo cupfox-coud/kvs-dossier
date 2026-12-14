@@ -1,0 +1,7 @@
+For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.
+
+integrated_multimodal_description: [Shot 1] 2D-animated, graphic-novel ink illustration with flat cel shading, the armoured deep-sea diver shown in <Picture 1> falls head-first through the dark water column, preserving the suit design, glass helmet, lantern, line work, flat colours and composition of the first frame. The diver plunges downward fast; the long umbilical hoses and ribbon fins whip, snap and billow violently in the current above the body, streams of bubbles streak upward past the lens, and flecks of marine snow rush upward. The camera performs a tracking shot falling with the diver while it rolls clockwise with small amplitude at slow speed, the pale light shaft behind sliding across the frame. A single continuous shot with no cut; the hand-drawn illustrated look stays constant and the lower part of the frame stays dark.
+
+overall_soundscape: Deep underwater rumble and rushing water pressure, with streams of bubbles hissing upward and the dull flap of hoses in the current.
+
+non_diegetic_music: N/A

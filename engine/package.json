@@ -1,0 +1,29 @@
+{
+  "name": "kinetic-vision-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kinetic Vision Studio rendering base: Remotion 4 + React + Three.js/R3F + GLSL",
+  "scripts": {
+    "studio": "node kvs.mjs studio",
+    "render": "node kvs.mjs render",
+    "still": "node kvs.mjs still",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/media-utils": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "@remotion/three": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/three": "0.187.0",
+    "typescript": "^5.6.0"
+  }
+}

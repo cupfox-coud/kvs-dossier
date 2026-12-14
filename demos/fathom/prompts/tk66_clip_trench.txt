@@ -1,0 +1,7 @@
+For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.
+
+integrated_multimodal_description: [Shot 1] 2D-animated, graphic-novel ink illustration with flat cel shading, the empty abyssal trench shown in <Picture 1>, preserving its basalt walls, strata lines, palette and line work. The camera pushes in and pedestals down at the same time, gliding forward and downward through the trench at a steady speed so the rock walls slide past on both sides with strong parallax. Marine snow rushes past the lens, the pale light shafts from above sweep slowly across the walls, and far below the dark silhouettes of several giant rays glide across the trench from one side to the other with slow wing beats. A single continuous shot with no cut; the hand-drawn illustrated look stays constant.
+
+overall_soundscape: Low underwater rumble and the steady rush of water passing, with distant deep groans echoing along the rock walls.
+
+non_diegetic_music: N/A

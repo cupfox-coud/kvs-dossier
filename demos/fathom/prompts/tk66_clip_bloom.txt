@@ -1,0 +1,7 @@
+For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.
+
+integrated_multimodal_description: [Shot 1] 2D-animated, graphic-novel ink illustration with flat cel shading, the empty abyssal trench shown in <Picture 1>, preserving its basalt walls, strata lines, light shaft, palette and line work. From the darkness at the bottom of the frame a huge swarm of bioluminescent jellyfish and glowing plankton blooms upward like a slow explosion of living light: lime-yellow and pale teal bells pulse and rise through the centre of the trench, long tendrils trail behind them, and thousands of luminous particles swirl outward in spirals until the swarm fills the water column. The camera pushes in with small amplitude at slow speed, drifting forward into the rising swarm. A single continuous shot with no cut; the hand-drawn illustrated look stays constant.
+
+overall_soundscape: Deep underwater hum with a soft swelling shimmer as the swarm rises, faint clicks and a slow wash of moving water.
+
+non_diegetic_music: N/A

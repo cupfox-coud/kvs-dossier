@@ -1,0 +1,192 @@
+{
+ "version": 1,
+ "public_dir": "demos/fathom/public",
+ "assets": [
+  {
+   "id": "hero_a",
+   "role": "HERO_CUTOUT",
+   "version": 2,
+   "file": "hero_a.png",
+   "width": 1594,
+   "height": 3072,
+   "alpha": true,
+   "channel": "codex-image",
+   "prompt_file": "demos/fathom/prompts/hero_a.txt",
+   "raw": "demos/fathom/raw/hero_a.png",
+   "made_with": "raw/_upscale_2x.py (2x drawing model on the PC, no generation) > raw/_cutout_2x.py > raw/_build_v2.py stills (palette lock: ink > teal > fog by lightness, lime light kept)",
+   "previous": "demos/fathom/raw/_v1_public/hero_a.png (797x1536)",
+   "used_in": [
+    "2B",
+    "3A",
+    "3E",
+    "4A"
+   ],
+   "qc": "PASS (asset_prep model+key on the 2x drawing; crop window exactly twice version 1, so every landmark still fits; looked at on fog / ink / teal)",
+   "notes": "Sharp up to about 2.6x of frame height. Lantern is in the figure's left hand = right side of the picture. Side files: .matte.png .edge.png .depth.png .qc.json. The raw (1024x1536) is untouched."
+  },
+  {
+   "id": "hero_b",
+   "role": "HERO_CUTOUT",
+   "version": 2,
+   "file": "hero_b.png",
+   "width": 1992,
+   "height": 3068,
+   "alpha": true,
+   "channel": "codex-image",
+   "prompt_file": "demos/fathom/prompts/hero_b.txt",
+   "raw": "demos/fathom/raw/hero_b.png",
+   "made_with": "raw/_upscale_2x.py (2x drawing model on the PC, no generation) > raw/_cutout_2x.py > raw/_build_v2.py stills (palette lock: ink > teal > fog by lightness, lime light kept)",
+   "previous": "demos/fathom/raw/_v1_public/hero_b.png (996x1534)",
+   "used_in": [
+    "3A",
+    "3D",
+    "3E",
+    "4A"
+   ],
+   "qc": "PASS (same route as hero_a)",
+   "notes": "Generated with hero_a raw as reference; same suit, helmet and face. Her face is the film's reference face: it is also the one drawn into clip_descent. Lantern and fist are foreshortened top left (figure's right arm)."
+  },
+  {
+   "id": "plate_trench",
+   "role": "PLATE_OR_TEX",
+   "version": 2,
+   "file": "plate_trench.jpg",
+   "width": 2560,
+   "height": 1440,
+   "alpha": false,
+   "channel": "codex-image",
+   "prompt_file": "demos/fathom/prompts/plate_trench.txt",
+   "raw": "demos/fathom/raw/plate_trench.png",
+   "made_with": "raw/plate_trench_2x.png (2x drawing model) > raw/_build_v2.py stills (palette lock: the navy of version 1 is gone)",
+   "previous": "demos/fathom/raw/_v1_public/plate_trench.jpg",
+   "used_in": [
+    "2B"
+   ],
+   "qc": "PASS (looked at: empty, walls left/right, centre third calm and dark)",
+   "notes": "Raw is 1672x941. The sea surface is visible along the top edge; crop or cover the top 12% if that matters. Light shaft is right of centre, top."
+  },
+  {
+   "id": "clip_descent",
+   "role": "TK66_CLIP",
+   "version": 2,
+   "file": "clip_descent.mp4",
+   "width": 3840,
+   "height": 2160,
+   "fps": 30.0,
+   "frames": 60,
+   "seconds": 2.0,
+   "channel": "tk66",
+   "prompt_file": "demos/fathom/prompts/tk66_clip_descent.txt",
+   "raw": "demos/fathom/raw/clip_descent.mp4",
+   "first_frame": "demos/fathom/raw/frame_descent.png (codex-image, prompt demos/fathom/prompts/frame_descent.txt)",
+   "tk66_task": "622490",
+   "slice": "source 0.10-2.10 s of 4.46 s: the strongest part, face to the lens. 24 > 30 fps by repeating drawings, no interpolation",
+   "made_with": "raw/_pictures_2x.py (each drawing of the clip once, 2x) > raw/_build_v2.py clips: the face of hero_b composited into the tracked helmet, palette lock",
+   "previous": "demos/fathom/raw/_v1_public/clip_descent.mp4 (1920x1080, 90 frames, the face TK66 drew was another person)",
+   "used_in": [
+    "2A",
+    "3E"
+   ],
+   "qc": "PASS (ffprobe: h264, 3840x2160, 30 fps, 60 frames; sheets of the helmet looked at: same face as the cutouts from the first frame on)",
+   "notes": "f0-45: diver head-first, face visible, lantern lit. After that the camera closes in and passes behind the helmet. The second half of the raw (bubble column, very dark) is not used."
+  },
+  {
+   "id": "clip_visor",
+   "role": "TK66_CLIP",
+   "version": 2,
+   "file": "clip_visor.mp4",
+   "width": 3840,
+   "height": 2160,
+   "fps": 30.0,
+   "frames": 48,
+   "seconds": 1.6,
+   "channel": "tk66",
+   "prompt_file": "demos/fathom/prompts/tk66_clip_visor.txt",
+   "raw": "demos/fathom/raw/clip_visor.mp4",
+   "first_frame": "demos/fathom/raw/frame_visor.png (crop 378,363-794,597 of hero_b raw, magenta keyed to ink, upscaled 4.6x to 1920x1080)",
+   "tk66_task": "622486",
+   "slice": "source 1.70-3.35 s of 4.46 s, drawings on twos (version 1 was motion-interpolated and left a seam between the eyes)",
+   "made_with": "raw/_pictures_2x.py > raw/_build_v2.py clips, palette lock",
+   "previous": "demos/fathom/raw/_v1_public/clip_visor.mp4 (1920x1080, motion-interpolated)",
+   "used_in": [
+    "2C",
+    "3A"
+   ],
+   "qc": "PASS (ffprobe: h264, 3840x2160, 30 fps, 48 frames; looked at at 1:1). Content: see notes",
+   "notes": "Eyes closed (f0-14), open (f15-27), held wide open with a slow push-in, caustics on the glass. TK66 drew a breathing mask over nose and mouth that the cutouts do not have, so every shot crops above it: nothing below 51% of the picture height is ever shown."
+  },
+  {
+   "id": "clip_bloom",
+   "role": "TK66_CLIP",
+   "file": "clip_bloom.mp4",
+   "width": 1920,
+   "height": 1080,
+   "fps": 30.0,
+   "frames": 90,
+   "seconds": 3.0,
+   "channel": "tk66",
+   "prompt_file": "demos/fathom/prompts/tk66_clip_bloom.txt",
+   "raw": "demos/fathom/raw/clip_bloom.mp4",
+   "first_frame": "demos/fathom/raw/plate_trench.png",
+   "tk66_task": "622466",
+   "slice": "source 1.20-4.20 s of 5.17 s, 24->30 fps by frame repeat (no interpolation: thousands of particles)",
+   "used_in": [
+    "3B",
+    "3E"
+   ],
+   "qc": "PASS (1920x1080, 30 fps, 90 frames, no audio; 3 frames looked at)",
+   "notes": "Jellyfish swarm rises from the bottom centre and fills the trench by the end; trench walls stay in the plate's style. Lime + teal glow covers far more than the bible's 5% accent limit by the end of the slice; that is the brief (explosion of living light) but the lens/grade in 3B should account for it. The raw has an emptier first 1.2 s (swarm just entering) if an onset is wanted. In the film it is always printed in the film's inks (grade / key / plate), which brings the lime back under the limit."
+  },
+  {
+   "id": "clip_trench",
+   "role": "TK66_CLIP",
+   "file": "clip_trench.mp4",
+   "width": 1920,
+   "height": 1080,
+   "fps": 30.0,
+   "frames": 92,
+   "seconds": 3.067,
+   "channel": "tk66",
+   "prompt_file": "demos/fathom/prompts/tk66_clip_trench.txt",
+   "raw": "demos/fathom/raw/clip_trench.mp4",
+   "first_frame": "demos/fathom/raw/plate_trench.png",
+   "tk66_task": "622457",
+   "slice": "source 1.30-4.39 s of 4.46 s, motion-interpolated 24->30 fps",
+   "used_in": [
+    "3D"
+   ],
+   "qc": "PASS (1920x1080, 30 fps, 92 frames = 90 needed + 2 spare, no audio; 3 frames looked at)",
+   "notes": "Camera glides forward and down between the walls, light shafts sweep. Ray silhouettes only appear in the last ~35 frames and are low-contrast; the first half of the slice is dark and quiet in the centre, which suits a back layer behind hero_b + numerals (3D) but it is not a busy clip on its own."
+  }
+ ],
+ "counts": {
+  "HERO_CUTOUT": 2,
+  "PLATE_OR_TEX": 1,
+  "TK66_CLIP": 4,
+  "UNDECLARED": 0
+ },
+ "routing": {
+  "images": "4 of 4 on channel A codex-image (ChatGPT plan), no failover; channel B image-api had 0 credits and was not called",
+  "tk66": {
+   "model": "MiniMax H3视频生成 1080p 16:9",
+   "live_price_credits": {
+    "4s": "0.1848",
+    "5s": "0.2310"
+   },
+   "clips": {
+    "clip_descent": "4 s",
+    "clip_visor": "4 s",
+    "clip_trench": "4 s",
+    "clip_bloom": "5 s"
+   },
+   "expected_total_credits": "0.7854",
+   "actual_charged": "unknown (platform does not return it)"
+  },
+  "second_versions": "no generation and no TK66 call: version 2 of the heroes, the plate and two clips was rebuilt on the PC from the same raws"
+ },
+ "music": {
+  "file": "bgm.wav",
+  "made_with": "tools/bgm_synth.py (temp track, 120 BPM)",
+  "beats": "beats.json"
+ }
+}

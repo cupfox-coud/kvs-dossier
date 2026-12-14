@@ -1,0 +1,7 @@
+For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.
+
+integrated_multimodal_description: [Shot 1] 2D-animated, graphic-novel ink illustration with flat cel shading, an extreme macro close-up of the spherical glass diving helmet shown in <Picture 1>, preserving its line work, flat colours and the face behind the glass. The camera pushes in with small amplitude at slow speed toward the glass visor. Behind the glass the eyes close, then open wide again in one slow deliberate blink, and hold their gaze on the lens. Caustic light ripples and soft reflections flow steadily across the curved glass, and a few tiny bubbles drift across the lens from bottom to top. A single continuous shot with no cut; the hand-drawn illustrated look stays constant.
+
+overall_soundscape: Muffled underwater ambience with slow regulator breathing inside the helmet and a few small bubbles popping against the glass.
+
+non_diegetic_music: N/A

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "FATHOM",
+  "title_cjk": "测深者",
+  "logline": "A lone deep-sea surveyor sinks past the last light to sound the bottom of the world, and something down there answers the ping.",
+  "format": {"width": 1920, "height": 1080, "fps": 30, "frames": 990, "seconds": 33.0, "bpm": 120, "frames_per_beat": 15},
+  "figurative": true,
+  "mode": "hybrid (not pure-abstract)",
+  "palette": {"base": "#DCE7E4", "ink": "#06141C", "primary": "#0C8F9B", "accent": "#D9FF3D"},
+  "palette_roles": {
+    "base": "fog-glass: chart paper, light cards, the surface world",
+    "ink": "abyss: the deep, type, linework, negative cards",
+    "primary": "sonar teal: the instrument colour, large fields, mid-tones of every print style",
+    "accent": "bioluminescent lime, the +1: the ping, the answer, one data point, one rim light. Under 5% of any frame"
+  },
+  "derivation": "Theme 'depth sounding' -> water column (ink to teal to fog) for the 3, living light for the +1. No red/orange/cream anywhere.",
+  "discipline": "oceanography / hydroacoustics / nautical charting",
+  "motifs": ["sonar ping rings", "isobath contour lines", "depth soundings (numbers on a chart)", "tide table columns", "beacon / Morse flashes", "pressure gauge ticks", "umbilical hose curves"],
+  "symbols": ["P = ρgh", "c = 1449.2 + 4.6T", "λ = c / f", "TL = 20 log r", "∇·u = 0", "Δt = 2d / c", "10 994 m", "1 086 bar", "f = 12 kHz", "ρ = 1 027", "∂η/∂t", "φ 11°21′N", "λ 142°12′E", "−··· · ·− −·−· −−− −·", "∮ p dA", "Re ≫ 1"],
+  "lexicon": ["DEPTH", "SONAR", "TIDE", "BEACON", "PRESSURE", "RANGE", "ECHO", "DRIFT"],
+  "media_collisions": [
+    "graphic-novel ink illustration (hero) x 3D folded-plate compass rose drawn in the same inks",
+    "organic TK66 water motion x engineering-blueprint / ASCII sonar lens",
+    "nautical chart typography x risograph + halftone flash cuts"
+  ],
+  "art_direction": {
+    "illustration": "graphic-novel ink illustration, confident black contour, flat cel shading in two steps, subtle risograph grain; semi-realistic proportions; limited palette of deep ink navy, sonar teal, pale fog-glass, tiny lime-yellow luminous accents; NOT anime, NOT photoreal, NOT 3D render",
+    "hero": "THE SOUNDER: a deep-sea surveyor in an articulated hard-shell atmospheric diving suit, spherical glass helmet with a brass-free dark collar ring, a faint face behind the glass, long trailing umbilical hoses, ribbon-like stabiliser fins streaming from shoulders and hips, a hand-held sounding lantern with a lime glow",
+    "type": "display = Anton (condensed poster caps); serif = Bodoni Moda (chart titles, numerals); sans = Barlow Condensed (labels); mono = Source Code Pro (read-outs); CJK = Noto Serif SC Black for the title, Noto Sans SC for labels",
+    "3d": "flat-shaded paper/fin blades, palette colours only, no haze; always under or inside 2D design",
+    "finish": "grain on everything, halftone fall-offs instead of gradients, 2.35:1 bars only in ACT II and the vacuum"
+  },
+  "energy_arc": [
+    {"act": "ACT1 SOUNDING", "f": [0, 240], "energy": 0.2, "idea": "the instrument wakes: a folded-plate compass rose clicks on the beat, pings on bar lines, depth counter starts"},
+    {"act": "ACT2 DESCENT", "f": [240, 453], "energy": 0.6, "idea": "the diver falls through the water column: TK66 + sandwich + lens"},
+    {"act": "VACUUM", "f": [453, 480], "energy": 0.05, "idea": "one ping, no answer. Bars closed. Hold"},
+    {"act": "ACT3 CONTACT", "f": [480, 840], "energy": 1.0, "idea": "the answer: flash cuts, bloom, impact titles, second sandwich, panels"},
+    {"act": "ACT4 DOSSIER", "f": [840, 990], "energy": 0.4, "idea": "identity card: high-density radar dossier, held with micro-drift"}
+  ],
+  "ratio_gate_plan": {"code_share": 0.70, "tk66_share": 0.30, "hero_cutouts": 2, "tk66_clips": 4},
+  "must_not": ["any red/orange/cream palette", "gothic / cathedral / clockwork sets", "anime girl protagonist", "hexagon tunnel + data card as a re-skin of a known film: our card is a 7-sided porthole with chart furniture, our tunnel is a 4-sided pressure shaft"]
+}

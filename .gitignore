@@ -1,0 +1,42 @@
+# Caches & OS metadata
+.cache/
+.remotion/
+.DS_Store
+Thumbs.db
+
+# Node / Remotion engine
+engine/node_modules/
+engine/.tmp/
+engine/out/
+engine/gallery/out/
+engine/gallery/audit/
+engine/gallery/public/
+
+# Python / tools & local runtime state
+tools/.venv/
+tools/__pycache__/
+**/__pycache__/
+*.pyc
+tools/.route_state.json
+tools/remote/kvs-remote.sh
+
+# Secrets & local overrides
+.env
+.env.*
+!.env.example
+
+# Large media, raw assets & intermediate renders
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+demos/*/raw/
+demos/*/audit/
+demos/*/public/
+demos/*/out/*
+!demos/fathom/out/stills/
+!demos/fathom/out/stills/*.jpg
+
+# User private film projects
+projects/
