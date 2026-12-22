@@ -7,6 +7,14 @@ description: Opening move of any concept-animation project in Kinetic Vision Stu
 
 The user is a designer speaking as a client. Ask about the film, never about technology (tools, providers, codecs and resolutions are the director's job).
 
+## Fast-track when character lore & music are already provided
+
+If the user's prompt already includes **character backstory / world setting** and/or a **music file path** (for example: *"参考知识库为 XX 角色按故事设定制作 PV，音乐参考..."*):
+1. Do **NOT** ask generic questions whose answers are already in the lore or audio file.
+2. First run visual calibration (`demos/fathom/out/stills/` + `knowledge/00-style-invariants.md`) and read `knowledge/06-character-story-pv.md` + `07-shot-playbooks.md`.
+3. Immediately synthesize the **Story-to-Visual Translation Table (`故事视觉转译表`)** mapping the character's core obsession, world document culture, signature weapon/relic, inner-vs-outer duality, and 5 turning points into Dossier visual devices. If an audio path was supplied, run `/beat-sync` (`beat_analyzer.py`) first so real BPM/vacuums/drops inform the proposals.
+4. Ask **at most 1–2 concise clarifying questions** (only if visual temperature or image/video assets are genuinely missing) OR present the Story Translation Table + 2–3 tailored creative proposals directly for approval!
+
 ## Step 1 · Ask 4–6 multiple-choice questions (one round, `AskUserQuestion`)
 
 Pick the questions the brief has not already answered. Every question has 3–4 concrete options and room for free text. Options are written for *this* brief, not copied from the list below.
@@ -39,10 +47,11 @@ The three must differ in at least two of: palette family, discipline, energy sha
 
 ## Step 3 · Lock
 
-On the user's choice write, in the film folder: `interview.md` (questions, answers, the three proposals), `director-bible.json`, `src/theme.ts`. Then go to `/beat-sync`.
+On the user's choice write, in the film folder: `interview.md` (questions, answers, the three proposals), `director-bible.json` (including `"engine": "gl_engine" | "remotion" | "hybrid" | "ae"` — default **`"gl_engine"`** for concept/rhythm/character PVs; `"remotion"` for data dashboards/ranking panels; `"hybrid"` for `gl_engine` PV intro spliced into Remotion UI panel; `"ae"` only when the user explicitly requests an editable `.aep`), and theme config (`src/theme.py` or `src/theme.ts`). Then go to `/beat-sync`.
 
 ## Do not
 
 - Ask a technical question, or more than one round of questions.
 - Offer a proposal that is a reference film with the colours changed.
 - Start generating assets or writing acts before the bible is locked.
+- Do not offer a character panel / radar card as the default ending, a still-figure "pose page", or code-drawn combat effects as options: endings follow the mood (`knowledge/01` §7), figures move (clip + matte), fights are footage or Blender renders (`knowledge/05` §8).

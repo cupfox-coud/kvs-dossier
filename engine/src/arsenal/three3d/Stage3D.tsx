@@ -15,7 +15,7 @@ export type Cam3D = {
   ortho?: number;
 };
 
-const Rig: React.FC<{cam: Cam3D}> = ({cam}) => {
+export const Rig: React.FC<{cam: Cam3D}> = ({cam}) => {
   const ref = useRef(cam);
   ref.current = cam;
   const {camera, size} = useThree();
@@ -42,7 +42,7 @@ const Rig: React.FC<{cam: Cam3D}> = ({cam}) => {
 
 // Re-draw whenever React commits new props/state into the canvas (e.g. a texture that finished
 // loading after the frame's own draw). Remotion only draws on frame change otherwise.
-const Redraw: React.FC = () => {
+export const Redraw: React.FC = () => {
   const advance = useThree((s) => s.advance);
   useEffect(() => {
     advance(performance.now());

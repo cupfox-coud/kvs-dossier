@@ -93,7 +93,7 @@ export const TacticalHUD: React.FC<{
   dense?: boolean;
   plate?: string; // ground colour behind every read-out; use it whenever type, beams or a drifting field pass below
   values?: string[]; // the film's own number for each label, so a label that shows twice says the same thing both times
-  note?: string; // bottom-right line, the story's own data. Without it the part prints the edit's bar and beat: fine in a test, not in a film
+  note?: string; // bottom-right line: the story's own data. Nothing is printed without it (the edit's bar / beat / BPM never go on screen)
 }> = ({color, accent, start = 0, margin = 44, labels, reticle = null, reticleSize = 0.16, rulerShift = 0, title, dense = true, plate, values, note}) => {
   const frame = useCurrentFrame();
   const {width, height, fps} = useVideoConfig();
@@ -170,7 +170,7 @@ export const TacticalHUD: React.FC<{
           ))}
         </div>
       ) : null}
-      <div style={{...mono, right: m + 160, bottom: m + 30, fontSize: 13}}>{note ?? <>BAR {String(Math.max(0, beat.bar) + 1).padStart(3, '0')} · BEAT {(Math.max(0, beat.beat) % 4) + 1} · {beat.sheet.bpm.toFixed(0)} BPM</>}</div>
+      {note ? <div style={{...mono, right: m + 160, bottom: m + 30, fontSize: 13}}>{note}</div> : null}
     </AbsoluteFill>
   );
 };

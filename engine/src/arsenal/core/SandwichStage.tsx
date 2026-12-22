@@ -9,12 +9,18 @@ import {useBeat} from './beats';
  *
  *   back        Z-Back        code 3D space, Role B plate, or Role C TK66 clip
  *   midBehind   Z-Mid-Behind  giant type / halo / formula ring that the hero PARTLY COVERS
- *   hero        Z-Mid-Hero    Role A cutout (PNG), a clip, or a live node
+ *   hero        Z-Mid-Hero    a moving foreground (`matte('x_fg.webm')` from `asset_prep.py matte-video`),
+ *                             a Role A cutout (PNG) for a flash or a short type card, or a live node
  *   front       Z-Front       big-blur particles, HUD, lens mask, impact frames
  *
  * All four slots are required. A stage with a missing slot throws at render time, on purpose:
  * "video + subtitles" must not be expressible with this component. Pass `allowIncomplete`
  * only for a documented exception (e.g. a pure type card that is not a hero shot).
+ *
+ * Moving hero: give the clip as `back`, its matte as `hero` and set `heroLock`. Hero and back then share
+ * one transform, so the figure sits exactly on its own picture while `midBehind` (type, halo, light)
+ * slides between them at its own depth. A still PNG standing in the middle of a frame is a paper doll:
+ * it holds 0.8 s at most (review fail F14).
  *
  * Parallax: `camera` is the virtual camera offset in px (already eased by the caller);
  * each layer moves by camera * depth[layer]. Far layers move least, the front layer most.
@@ -30,6 +36,8 @@ export type SandwichProps = {
   depth?: {back?: number; midBehind?: number; hero?: number; front?: number};
   /** Hero placement, in fractions of the frame. */
   heroBox?: {x?: number; y?: number; height?: number; anchor?: 'bottom' | 'center'};
+  /** The hero is the matte of the `back` clip: it fills the frame and moves with the back layer, pixel on pixel. */
+  heroLock?: boolean;
   /** Rim light colour around the hero silhouette (drop-shadow chain follows the PNG alpha). */
   rim?: string | null;
   rimWidth?: number;
@@ -37,7 +45,7 @@ export type SandwichProps = {
   rimFrom?: [number, number];
   /** Contact shadow / separation glow behind the hero. */
   separation?: string | null;
-  /** 2.5D breathing: hero scales slightly with the beat pulse. 0 = off. */
+  /** Hero scale pulse on every beat. Default 0: a figure that pumps on each beat is review fail F13. */
   breathe?: number;
   /** Micro-drift amplitude in px (per-layer, scaled by depth). 0 = off. */
   drift?: number;
@@ -82,7 +90,7 @@ export const SandwichStage: React.FC<SandwichProps> = (p) => {
   ]
     .filter(Boolean)
     .join(' ');
-  const breathe = 1 + (p.breathe ?? 0.012) * beat.pulse;
+  const breathe = 1 + (p.breathe ?? 0) * beat.pulse;
   const heroH = height * hb.height;
   const render = (x: React.ReactNode | MediaSource, fit: 'cover' | 'contain') => (isMediaSource(x) ? <Media source={x} fit={fit} position={fit === 'contain' ? 'bottom' : 'center'} /> : x);
   return (
@@ -93,8 +101,10 @@ export const SandwichStage: React.FC<SandwichProps> = (p) => {
       <AbsoluteFill data-z="mid-behind" style={layer('midBehind')}>
         {p.midBehind}
       </AbsoluteFill>
-      <AbsoluteFill data-z="mid-hero" style={layer('hero', breathe)}>
-        {isMediaSource(p.hero) ? (
+      <AbsoluteFill data-z="mid-hero" style={p.heroLock ? layer('back', 1.08) : layer('hero', breathe)}>
+        {p.heroLock ? (
+          <AbsoluteFill style={{filter: rimFilter || undefined}}>{render(p.hero, 'cover')}</AbsoluteFill>
+        ) : isMediaSource(p.hero) ? (
           <div
             style={{
               position: 'absolute',

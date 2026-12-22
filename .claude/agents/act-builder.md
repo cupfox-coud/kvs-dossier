@@ -17,7 +17,12 @@ You may create and edit **only** the files named in your brief, normally `<film>
 3. `engine/ARSENAL.md` (every part, its props, the input types), then the source of the parts you will use.
 4. `knowledge/01-pacing-and-rhythm.md` and `knowledge/04-transition-and-camera.md` for your act's energy level; `.claude/skills/motion-choreography/SKILL.md`.
 
-## Contract of an act file
+## Two supported act targets (follow your brief)
+
+- **Default v2.0 (`gl_engine/` Python shots):** own only `<film>/src/shots/s<N>.py` (pure function `draw(p: OpticalPrinter, f: float)` using `tools/motion/curves.py`, 3 separated coordinate spaces `p.camera` / `p.at` / `with p.screen():`, `p.track(...)` anchors on cuts, `sandwich()` for hero shots, and `MediaBank` for RGBA sequences). Verify with `uv run --project tools python -m gl_engine stills ... --scale 0.5`.
+- **Remotion (`engine/` TSX acts):** own only `<film>/src/acts/Act<N>.tsx` using the contract below.
+
+## Contract of a Remotion act file
 
 ```tsx
 export const ACT<N> = {from: <f0>, duration: <f1 - f0>};          // absolute frames from storyboard.json
@@ -31,7 +36,12 @@ Inside, `useCurrentFrame()` is local to the act (0 at the act's first frame). Be
 - **No linear motion**: every position, scale, rotation goes through `Ease.*`, `spring`, or `speedRamp` (fast hit + micro-drift). Do not call Remotion's `interpolate` without an `easing`. A held picture still drifts (`microDrift`, `speedRamp` tail).
 - **On the beat**: every cut, flash, impact frame, style switch and title flip sits on a frame from `beats.json` (beat, half-beat, bar, drop). Compute them (`beat.beatFrame(n)`, `cutsBetween`), never type frame numbers by eye.
 - **Four layers for any hero shot**: use `<SandwichStage>` with all four slots filled; the Z-Mid-Behind type or halo must be partly covered by the hero.
-- **No naked TK66**: every clip is on screen with at least the 2 code enhancements listed for that shot in the storyboard, and never more than 3.5 s without them.
+- **No naked clip, no vandalised clip**: a clip is never full-frame with only a caption, and never runs past 3.5 s without a cut, a time-ramp or the fusion the storyboard lists (grade, breathing bars, type behind the figure, foreground depth, impact). **First, do no harm** (`knowledge/05` §4): nothing on an eye or the middle of a face (no lens disc, stripes, tag, text, line); no flat note cards, clip-art shapes, cords or thick lines across a figure; no wall of repeated text; no layer whose only reason is a ratio. If a layer makes the picture worse, leave it out and say so in your report.
+- **No slides** (`knowledge/01` §5, `05` §6): nothing shakes, pumps or breathes on every beat (`Shake` only on the one or two impacts the storyboard names; never `beat.pulse` on the scale or position of a held picture). A still cutout PNG stands ≤ 0.8 s; a longer stand uses the clip's moving foreground (`back={vid('x_bg.mp4')} hero={matte('x_fg.webm')} heroLock`; ask the director for the `matte-video` files if they are missing). Cuts inside a run are `WhipCut`s, flashes or changes of space; wrap the act in `CinemaOptics` with palette colours. Build the ending the storyboard declares; never add a data card it does not name.
+- **With the music**: read `beats.json → drive_by_sec / section_by_sec` for your frames. Density and motion follow the drive; no empty screen and no frozen still where the drive is high; a vacuum only where the storyboard marks a true vacuum.
+- **3D as refined as the art**: beside painted or filmed art use `CineStage3D` parts (`engine/ARSENAL.md`); never add a flat outlined 3D object, a voxel word or a wire tunnel that the storyboard does not name, and never replay another act's set piece.
+- **No drawn fights** (`knowledge/05` §8, fail F16): never draw a blade's light, a bullet, rain, a splash, a shatter or a blast with SVG / CSS / Canvas shapes, and never lay hard triangle speed lines over footage or painted art (`SpeedLines` defaults to soft light streaks; leave it so). Those moments are the storyboard's footage (a clip, or its `matte-video` foreground) or a Blender render in `public/` (`vid('<name>.mp4')`, made by the director with `tools/blender_render.py`; `knowledge/04` §C). If the asset is missing, say so in your report; do not fake it in code.
+- **Flash runs are posters**: use `PosterFlashRun` (eight finished poster layouts in the film's palette, faces readable); never a filtered face on a bare ground.
 - **No PPT**: no flat fill behind floating text. Every frame has depth, texture or a mechanism (GroundPlate, Grain, FormulaField, HUD, halftone, 3D).
 - **Not a copy**: forms come from this film's bible (motifs, symbols, palette), never from a reference film's shots.
 
@@ -46,4 +56,4 @@ Inside, `useCurrentFrame()` is local to the act (0 at the act's first frame). Be
 
 ## Report (final message)
 
-Files written; per shot: frames, arsenal parts used, which beat events it hits, for TK66 shots the 2+ enhancements actually applied; frames you rendered and what you saw; anything unfinished or weaker than you want, stated plainly; anything you needed from the arsenal that was missing.
+Files written; per shot: frames, arsenal parts used, which beat events it hits, for clip shots how the clip is fused and what you left off to protect the picture; frames you rendered and what you saw; anything unfinished or weaker than you want, stated plainly; anything you needed from the arsenal that was missing.

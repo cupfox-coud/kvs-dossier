@@ -51,6 +51,8 @@
     "src",
     "gallery/src",
     "../demos/*/src",
-    "../demos/*/*.json"
+    "../demos/*/*.json",
+    "../projects/*/src",
+    "../projects/*/*.json"
   ]
 }

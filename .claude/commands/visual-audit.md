@@ -5,11 +5,13 @@ argument-hint: [film folder] [rendered mp4]
 
 Visual audit for: **$ARGUMENTS** (default: the film being worked on; default video `<film>/out/Film.mp4`)
 
-1. If there is no current render, render it: `node engine/kvs.mjs render <film> Film`. (Commands here are in the local form, from the project root; in the remote mirror wrap them with `tools/remote/kvs-remote.sh run . "..."` or `py "..."`, see `CLAUDE.md` → Runtime environment.)
-2. Sample frames and build the contact sheets (picked frames) and the strips (every 4th frame of the film):
-   `uv run --project tools python tools/frame_inspector.py <film> --video <film>/out/Film.mp4`
-   (without `--video` it renders the sampled frames straight from the composition).
-3. Remote mirror only: pull `<film>/audit/contact_*.jpg`, `strip_*.jpg`, `audit.json` and `audit/frames/` into the mirror so the critic can read them. In a local session they are already in place.
-4. **Dispatch the `visual-qa-critic` sub-agent** (read-only, blank context) with only: the film folder path, the list of contact sheets and strips, and the instruction to follow its agent file and the `visual-qa-critic` skill. Do not tell it what you think of the film, what you fixed, or what you hope it says.
-5. Post the 【Production Scheduling Announcement】 for the dispatch and, when it returns, its verdict, score and rectification checklist verbatim.
-6. FAIL → fix every checklist item (or state why one is wrong, with the frame), re-run steps 1–4. Final render and delivery are allowed only after a PASS.
+1. If there is no current render, render a draft (`gl_engine render <film>/src/film.py --scale 0.5 --samples 12 -o <film>/out/draft.mp4` for `gl_engine` films, or `node engine/kvs.mjs render <film> Film` for Remotion films).
+2. Run diagnostics:
+   - `gl_engine` films: `tools/motion/value_study.py` → `checks/01_value_study.png`, `gl_engine tracks` + `tools/motion/handoff.py` → `checks/metrics/joins.json`, and `tools/motion/motion_audit.py <mp4> --beats <film>/beats.json --out <film>/checks/audit`.
+   - Remotion films (or hybrid): `uv run --project tools python tools/frame_inspector.py <film> --video <film>/out/Film.mp4`.
+3. Remote mirror only: pull audit sheets/JSON into the mirror so the critic can read them. In a local session they are already in place.
+4. **Dispatch the `visual-qa-critic` sub-agent** (read-only, blank context) with only the film folder path, audit folder, contact sheets/strips, and (when present) `01_value_study.png`, `joins.json`, `motion_audit.md`.
+5. Post the 【Production Scheduling Announcement】 and return verdict, score, and rectification checklist verbatim.
+6. Apply the split `F7` rule and **`MAX_REVIEW_ROUNDS = 3`**: fix fatal issues at draft res / `--range`, re-audit, stop at PASS or Round 3 (logging minor polish into `receipt.md`).
+
+The critic applies the full automatic-fail list F1–F16 (`.claude/skills/visual-qa-critic/SKILL.md`), including F13 beat twitch, F14 paper-doll stills, F15 a card forced on the ending and F16 fights or physics drawn in code.

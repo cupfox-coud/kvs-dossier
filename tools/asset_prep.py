@@ -14,6 +14,17 @@
         Role C TK66_CLIP. Conforms a clip to the film's fps and size, cuts the 1.2-3.5 s slice,
         strips audio, encodes all-intra H.264 so every frame seeks exactly in Remotion.
 
+    uv run --project tools python tools/asset_prep.py matte-video <in.mp4> <out_base> [--fps 30] [--size 1920x1080] [--start S] [--dur D]
+            [--speed 1.0] [--model auto|birefnet-general|isnet-anime|isnet-general-use|u2net] [--smooth 1.0] [--seq] [--bg]
+        Moving foreground of a clip: the figure cut out on every frame, the mattes steadied in time so the
+        edge does not boil, the rim de-fringed. Writes
+            <out_base>_fg.webm      VP9 with alpha, every frame a key frame   -> matte('<name>_fg.webm') in the engine
+            <out_base>_bg.mp4       the same slice, whole picture (all-intra H.264) -> vid(...) as the back layer   (--bg)
+            <out_base>_fg_seq/      0001.webp ... numbered stills with alpha        -> <MatteSequence>              (--seq)
+            <out_base>_fg.sheet.jpg six frames on a loud ground to judge the edge by eye
+            <out_base>_fg.qc.json   coverage per frame, edge flicker before / after smoothing -> PASS / FAIL
+        Use the same --start / --dur / --speed / --size for the back clip, or pass --bg, so both stay registered.
+
     uv run --project tools python tools/asset_prep.py plate <in> <out.jpg> [--size 2560x1440]
         Role B PLATE_OR_TEX. Fit and save a plate / texture.
 
@@ -36,6 +47,64 @@ from PIL import Image
 
 for _s in (sys.stdout, sys.stderr):  # same output in every Windows shell, with or without PYTHONUTF8
     _s.reconfigure(encoding="utf-8", errors="replace")
+
+
+# ---------------------------------------------------------------- GPU session
+_GPU = (("CUDAExecutionProvider", "cuda"), ("DmlExecutionProvider", "directml"))
+# Measured on an RTX 4070 Ti SUPER with birefnet-general (1080p frame): onnxruntime's memory-pattern planner makes
+# the model spill past 16 GB of video memory (2.7 s a frame); with it off, a heuristic convolution pick and the small
+# cuDNN workspace it is 0.38 s a frame in 11.7 GB. isnet-anime: 0.09 s a frame.
+_GPU_OPTS = {"CUDAExecutionProvider": {"cudnn_conv_algo_search": "HEURISTIC", "cudnn_conv_use_max_workspace": "0"}}
+
+
+def _new(name: str, providers: list):
+    """rembg's session class built directly, so the session options are ours (rembg's new_session hides them)."""
+    import os
+
+    import onnxruntime as ort
+    from rembg.sessions import sessions_class
+
+    cls = next((c for c in sessions_class if c.name() == name), None)
+    if cls is None:
+        raise ValueError(f"no rembg model named {name}")
+    so = ort.SessionOptions()
+    so.enable_mem_pattern = False
+    so.log_severity_level = 3
+    if "OMP_NUM_THREADS" in os.environ:
+        so.inter_op_num_threads = so.intra_op_num_threads = int(os.environ["OMP_NUM_THREADS"])
+    return cls(name, so, providers=providers)
+
+
+def _session(name: str):
+    """rembg session on the GPU when the runtime has one (CUDA, then DirectML), else CPU. Returns (session, provider).
+
+    KVS_CUTOUT_DEVICE=cpu forces the CPU. A GPU that is listed but fails to start (missing DLL, no memory) is
+    reported on stderr and the CPU takes over: the cutout still gets made.
+    """
+    import os
+
+    import onnxruntime as ort
+
+    want = os.environ.get("KVS_CUTOUT_DEVICE", "auto").lower()
+    have = ort.get_available_providers()
+    if want != "cpu":
+        if hasattr(ort, "preload_dlls"):  # CUDA / cuDNN shipped as wheels: put their DLLs on the path
+            try:
+                ort.preload_dlls()
+            except Exception:
+                pass
+        for prov, tag in _GPU:
+            if prov not in have or want not in ("auto", "gpu", tag):
+                continue
+            try:
+                s = _new(name, [(prov, _GPU_OPTS[prov]) if prov in _GPU_OPTS else prov, "CPUExecutionProvider"])
+                got = s.inner_session.get_providers()
+                if got and got[0] == prov:
+                    return s, prov
+                print(f"cutout: {prov} is listed but did not start for {name} (got {got}); trying the next device", file=sys.stderr)
+            except Exception as e:
+                print(f"cutout: {prov} failed for {name}: {str(e)[:200]}", file=sys.stderr)
+    return _new(name, ["CPUExecutionProvider"]), "CPUExecutionProvider"
 
 
 # ---------------------------------------------------------------- cutout
@@ -76,13 +145,17 @@ def _key_matte(rgb: np.ndarray) -> np.ndarray:
 
 
 def _model_matte(img: Image.Image) -> np.ndarray:
-    from rembg import new_session, remove
+    import time
+
+    from rembg import remove
 
     last = None
     for name in ("birefnet-general", "isnet-general-use", "u2net"):
         try:
-            session = new_session(name)
+            t0 = time.time()
+            session, prov = _session(name)
             out = remove(img, session=session, only_mask=True, post_process_mask=False)
+            print(f"cutout: model {name} on {prov}, {time.time() - t0:.1f} s", file=sys.stderr)
             return np.asarray(out.convert("L"), dtype=np.float32) / 255.0
         except Exception as e:  # model download blocked, onnx error... try the next one
             last = e
@@ -275,6 +348,207 @@ def video(a: argparse.Namespace) -> None:
     Path(f"{a.output}.qc.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps(out))
 
+def _guided(guide: np.ndarray, src: np.ndarray, r: int, eps: float) -> np.ndarray:
+    """Guided filter (He et al.): pulls a soft matte onto the edges of the picture itself (hair, blades)."""
+    import cv2
+
+    k = (2 * r + 1, 2 * r + 1)
+    mI, mp = cv2.blur(guide, k), cv2.blur(src, k)
+    a = (cv2.blur(guide * src, k) - mI * mp) / (cv2.blur(guide * guide, k) - mI * mI + eps)
+    b = mp - a * mI
+    return cv2.blur(a, k) * guide + cv2.blur(b, k)
+
+
+def _steady(alpha: np.ndarray, gray: np.ndarray, strength: float) -> np.ndarray:
+    """Temporal bilateral filter on the mattes: a pixel borrows the matte of the frames before and after
+    only where the picture itself did not change there. Still edges stop boiling; a moving blade or
+    flying hair keeps its own frame (no ghost trail)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    T = alpha.shape[0]
+    out = np.empty_like(alpha)
+    taps = ((-2, 0.5), (-1, 1.0), (1, 1.0), (2, 0.5))
+    sigma = 10.0  # grey levels: how much the picture may change and still count as "the same place"
+
+    def one(t: int) -> None:
+        acc = alpha[t].astype(np.float32)
+        wsum = np.ones_like(acc)
+        for d, g in taps:
+            n = t + d
+            if n < 0 or n >= T:
+                continue
+            diff = np.abs(gray[t].astype(np.float32) - gray[n].astype(np.float32))
+            w = g * strength * np.exp(-((diff / sigma) ** 2))
+            acc += w * alpha[n]
+            wsum += w
+        out[t] = np.clip(acc / wsum, 0, 255).astype(np.uint8)
+
+    with ThreadPoolExecutor(8) as ex:
+        list(ex.map(one, range(T)))
+    return out
+
+
+def _flicker(alpha: np.ndarray, gray: np.ndarray) -> float:
+    """Mean matte change between neighbouring frames where the picture stands still (0..255). Lower = calmer edge."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(t: int):
+        still = np.abs(gray[t].astype(np.int16) - gray[t - 1].astype(np.int16)) < 6
+        band = (alpha[t] > 8) & (alpha[t] < 247) & still
+        return float(np.abs(alpha[t].astype(np.int16) - alpha[t - 1].astype(np.int16))[band].mean()) if band.any() else None
+
+    with ThreadPoolExecutor(8) as ex:
+        vals = [v for v in ex.map(one, range(1, alpha.shape[0])) if v is not None]
+    return round(sum(vals) / max(1, len(vals)), 2)
+
+
+def matte_video(a: argparse.Namespace) -> None:
+    import time
+
+    import cv2
+    from rembg import remove
+
+    t_all = time.time()
+    if not shutil.which("ffmpeg"):
+        sys.exit("ffmpeg not on PATH")
+    info = ffprobe(a.input)
+    W, H = (int(x) for x in a.size.lower().split("x"))
+    start = a.start or 0.0
+    dur = a.dur if a.dur else max(0.1, info["duration"] - start)
+    vf = f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}"
+    if a.speed != 1.0:
+        vf = f"setpts=PTS/{a.speed}," + vf
+    vf += f",fps={a.fps}"
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{start}", "-t", f"{dur}", "-i", a.input, "-vf", vf, "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True)
+    if r.returncode:
+        sys.exit(f"ffmpeg decode failed: {r.stderr.decode('utf-8', 'ignore')[-600:]}")
+    rgb = np.frombuffer(r.stdout, np.uint8)
+    T = rgb.size // (W * H * 3)
+    if T < 2:
+        sys.exit("slice has fewer than 2 frames")
+    rgb = rgb[: T * W * H * 3].reshape(T, H, W, 3)
+    gray = np.stack([cv2.GaussianBlur(cv2.cvtColor(f, cv2.COLOR_RGB2GRAY), (0, 0), 1.5) for f in rgb])
+    base = Path(a.output)
+    base.parent.mkdir(parents=True, exist_ok=True)
+    bg_job = None
+    if a.bg:  # the clean plate needs no matte: encode it on the CPU while the GPU works
+        import threading
+
+        bg_job = {"path": Path(f"{base}_bg.mp4")}
+
+        def _bg() -> None:
+            bg_job["r"] = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", f"{a.fps}", "-i", "-", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "14",
+                                          "-g", "1", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(bg_job["path"])], input=rgb.tobytes(), capture_output=True)
+
+        bg_job["thread"] = threading.Thread(target=_bg)
+        bg_job["thread"].start()
+
+    names = ("birefnet-general", "isnet-anime", "isnet-general-use", "u2net") if a.model == "auto" else (a.model,)
+    session, used, last, prov = None, None, None, None
+    t_model = time.time()
+    for name in names:
+        try:
+            session, prov = _session(name)
+            first = remove(Image.fromarray(rgb[0]), session=session, only_mask=True, post_process_mask=False)
+            used = name
+            break
+        except Exception as e:
+            last, session = e, None
+    if session is None:
+        sys.exit(f"no segmentation model available: {last}")
+    raw = np.empty((T, H, W), np.uint8)
+    for t in range(T):
+        m = first if t == 0 else remove(Image.fromarray(rgb[t]), session=session, only_mask=True, post_process_mask=False)
+        raw[t] = np.asarray(m.convert("L").resize((W, H), Image.BILINEAR))
+        if t % 10 == 0:
+            print(f"matte {t + 1}/{T} ({used} on {prov})", file=sys.stderr, flush=True)
+    t_model = time.time() - t_model
+
+    t_post = time.time()
+    before = _flicker(raw, gray)
+    alpha = _steady(raw, gray, a.smooth) if a.smooth > 0 else raw.copy()
+    def edge(t: int) -> None:  # pull the matte onto the picture's own edges, in the uncertain band only
+        al = alpha[t].astype(np.float32) / 255.0
+        band = cv2.dilate(((al > 0.03) & (al < 0.97)).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+        if band.any():
+            g = _guided(gray[t].astype(np.float32) / 255.0, al, 5, 2e-4)
+            al[band] = g[band]
+        al = np.clip((al - 0.06) / 0.88, 0, 1)
+        alpha[t] = (al * 255).astype(np.uint8)
+
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(8) as ex:
+        list(ex.map(edge, range(T)))
+    after = _flicker(alpha, gray)
+    cover = [round(float((alpha[t] > 127).mean()), 4) for t in range(T)]
+
+    t_post = time.time() - t_post
+    t_enc = time.time()
+    fg = Path(f"{base}_fg.webm")
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", f"{a.fps}", "-i", "-",
+                            "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-crf", "16", "-b:v", "0", "-g", "1", "-auto-alt-ref", "0",
+                            "-deadline", "realtime", "-cpu-used", "6", "-row-mt", "1", "-tile-columns", "2", "-threads", "16", "-an", str(fg)],
+                           stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    seq = Path(f"{base}_fg_seq")
+    if a.seq:
+        seq.mkdir(parents=True, exist_ok=True)
+    picks = sorted({int(round(i * (T - 1) / 5)) for i in range(6)})
+    cells = []
+    from concurrent.futures import ThreadPoolExecutor
+
+    pool = ThreadPoolExecutor(8)  # numpy, OpenCV and Pillow release the GIL: frames are prepared and saved side by side
+    jobs = []
+    cols = pool.map(lambda t: _defringe(rgb[t], alpha[t].astype(np.float32) / 255.0), range(T))
+    for t, col in zip(range(T), cols):
+        rgba = np.dstack([col, alpha[t]])
+        enc.stdin.write(rgba.tobytes())
+        if a.seq:
+            jobs.append(pool.submit(Image.fromarray(rgba, "RGBA").save, seq / f"{t + 1:04d}.webp", quality=92, method=4))
+        if t in picks:
+            al = alpha[t].astype(np.float32)[..., None] / 255.0
+            ground = np.empty_like(col)
+            ground[:] = (255, 0, 190) if len(cells) % 2 == 0 else (240, 240, 235)
+            cells.append(Image.fromarray((col * al + ground * (1 - al)).astype(np.uint8)).resize((W // 2, H // 2), Image.LANCZOS))
+    for j in jobs:
+        j.result()
+    pool.shutdown()
+    enc.stdin.close()
+    err = enc.stderr.read().decode("utf-8", "ignore")
+    if enc.wait():
+        sys.exit(f"ffmpeg encode failed: {err[-600:]}")
+    sheet = Image.new("RGB", (W // 2 * 3, H // 2 * 2))
+    for i, c in enumerate(cells[:6]):
+        sheet.paste(c, ((i % 3) * (W // 2), (i // 3) * (H // 2)))
+    sheet.save(f"{base}_fg.sheet.jpg", quality=90)
+    out = {"foreground": str(fg), "frames": T, "fps": a.fps, "size": [W, H], "model": used,
+           "slice": {"start": start, "dur": dur, "speed": a.speed}, "coverage_min": min(cover), "coverage_max": max(cover),
+           "edge_flicker_before": before, "edge_flicker_after": after, "sheet": f"{base}_fg.sheet.jpg"}
+    if a.seq:
+        out["sequence"] = {"dir": str(seq), "count": T}
+    if bg_job:
+        bg_job["thread"].join()
+        if bg_job["r"].returncode:
+            sys.exit(f"ffmpeg bg encode failed: {bg_job['r'].stderr.decode('utf-8', 'ignore')[-600:]}")
+        out["background"] = str(bg_job["path"])
+    warn = []
+    if min(cover) < 0.01:
+        warn.append("a frame has almost no foreground: the model lost the figure there")
+    if max(cover) > 0.97:
+        warn.append("a frame is almost all foreground: the model kept the background there")
+    notes = []
+    if max(cover) - min(cover) > 0.25:
+        notes.append("foreground size changes a lot inside the slice (a cut to a close-up, or a lost frame): look at the sheet")
+    out["warnings"] = warn
+    out["notes"] = notes
+    out["verdict"] = "PASS" if not warn else "FAIL"
+    out["provider"] = prov
+    out["seconds"] = {"model": round(t_model, 1), "matte_cleanup": round(t_post, 1), "encode": round(time.time() - t_enc, 1), "total": round(time.time() - t_all, 1), "per_frame_model": round(t_model / T, 2)}
+    print(f"matte-video: {T} frames, {used} on {prov}: model {t_model:.1f} s, total {time.time() - t_all:.1f} s", file=sys.stderr)
+    Path(f"{base}_fg.qc.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(json.dumps(out))
+
+
 
 def plate(a: argparse.Namespace) -> None:
     W, H = (int(x) for x in a.size.lower().split("x"))
@@ -325,6 +599,11 @@ def main() -> None:
     p.add_argument("--start", type=float); p.add_argument("--dur", type=float); p.add_argument("--speed", type=float, default=1.0)
     p.add_argument("--reverse", action="store_true"); p.add_argument("--interp", action="store_true", help="motion-interpolate when the source fps differs")
     p.set_defaults(fn=video)
+    p = sp.add_parser("matte-video"); p.add_argument("input"); p.add_argument("output")
+    p.add_argument("--fps", type=int, default=30); p.add_argument("--size", default="1920x1080"); p.add_argument("--start", type=float); p.add_argument("--dur", type=float)
+    p.add_argument("--speed", type=float, default=1.0); p.add_argument("--model", default="auto"); p.add_argument("--smooth", type=float, default=1.0)
+    p.add_argument("--seq", action="store_true"); p.add_argument("--bg", action="store_true")
+    p.set_defaults(fn=matte_video)
     p = sp.add_parser("plate"); p.add_argument("input"); p.add_argument("output"); p.add_argument("--size", default="2560x1440"); p.set_defaults(fn=plate)
     p = sp.add_parser("probe"); p.add_argument("file"); p.set_defaults(fn=lambda a: print(json.dumps(ffprobe(a.file))))
     p = sp.add_parser("manifest"); p.add_argument("dir"); p.add_argument("-o", "--out", required=True); p.set_defaults(fn=manifest)

@@ -40,3 +40,8 @@ demos/*/out/*
 
 # User private film projects
 projects/
+baila_pv/
+
+# Local non-commercial external skill/reference mount (NEVER commit to MIT repo)
+_external/
+demos/*/checks/

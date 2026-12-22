@@ -1,0 +1,4 @@
+interface:
+  display_name: "音游 PV 运镜与节奏设计"
+  short_description: "按音乐分段，安排运镜、主体交接、局部印刷和数值读数，核对成片"
+  default_prompt: "用 $direct-rhythm-pv 为这段音乐设计分镜，安排镜头与元素的接力，检查入场速度、读数和音画同步。"

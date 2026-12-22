@@ -27,31 +27,39 @@ export const microDrift = (frame: number, amp = 6, period = 90, seed = 3) => ({
 });
 
 /**
- * Camera shake wrapper. `hits` are local frames; with `onBeat` every beat adds a small kick
- * scaled by the beat pulse, and a drop adds a big one.
+ * Camera shake wrapper for a physical impact: a blade landing, a blast, the first frame of the
+ * strongest drop. `hits` are local frames; a film has one or two of them, each 4-6 frames long.
+ *
+ * There is no per-beat shake. A picture that twitches in place on every beat is the cheapest
+ * beat-sync there is (review fail F13). `onBeat` is kept so old films still compile; it does nothing.
+ * Land the other beats with a speed ramp, a whip cut, a 1-2 frame flash or a change of space.
  */
 export const Shake: React.FC<{
   children: React.ReactNode;
   hits?: number[];
   amp?: number;
-  onBeat?: number; // px of beat-synced kick, 0 = off
+  /** @deprecated ignored: no periodic beat shake. */
+  onBeat?: number;
+  /** Also shake on a drop of the beat sheet. Off by default: name the frame in `hits` instead. */
+  drop?: boolean;
   drift?: number; // px of micro-drift, 0 = off
   seed?: number;
   overscan?: number; // scale so shaken edges never show
-}> = ({children, hits = [], amp = 26, onBeat = 0, drift = 0, seed = 1, overscan = 1.04}) => {
+  /** Frames a hit lasts before it is cut off (the settle is exponential inside it). */
+  length?: number;
+}> = ({children, hits = [], amp = 26, drop = false, drift = 0, seed = 1, overscan = 1.04, length = 6}) => {
   const frame = useCurrentFrame();
   const beat = useBeat();
-  const s = shakeAt(frame, hits, amp, seed);
+  const live = hits.filter((h) => frame - h >= 0 && frame - h < length);
+  const s = shakeAt(frame, live, amp, seed);
   const d = drift ? microDrift(frame, drift, 90, seed) : {x: 0, y: 0, r: 0};
-  const bx = onBeat ? (hash2(beat.beat, seed) * 2 - 1) * onBeat * beat.pulse : 0;
-  const by = onBeat ? (hash2(beat.beat, seed + 3) * 2 - 1) * onBeat * beat.pulse : 0;
-  const big = beat.dropPulse > 0.5 && beat.framesSinceDrop < 10 ? shakeAt(beat.framesSinceDrop, [0], amp * 1.4, seed + 50) : {x: 0, y: 0, r: 0};
+  const big = drop && beat.framesSinceDrop < length ? shakeAt(beat.framesSinceDrop, [0], amp * 1.4, seed + 50) : {x: 0, y: 0, r: 0};
   return (
     <div
       style={{
         position: 'absolute',
         inset: 0,
-        transform: `translate(${s.x + d.x + bx + big.x}px, ${s.y + d.y + by + big.y}px) rotate(${s.r + d.r + big.r}deg) scale(${overscan})`,
+        transform: `translate(${s.x + d.x + big.x}px, ${s.y + d.y + big.y}px) rotate(${s.r + d.r + big.r}deg) scale(${overscan})`,
         willChange: 'transform',
       }}
     >

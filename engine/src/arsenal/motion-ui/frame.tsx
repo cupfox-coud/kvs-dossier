@@ -2,16 +2,16 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Ease, prog} from '../core/easing';
 import {hash2, rng} from '../core/random';
-import {rgba, useTheme} from '../core/theme';
+import {hexToRgb, rgba, useTheme} from '../core/theme';
 import {useBeat} from '../core/beats';
 import {Media, MediaSource} from '../core/Media';
 
 /**
  * 2.35:1 widescreen breather. `open` 0 = 16:9, 1 = full letterbox; drive it with an eased value
- * and add `beatBreath` so the bars inhale a few px on every beat. Opening the bars during the
- * vacuum and snapping them shut on the drop is the classic use.
+ * only. Opening the bars during the vacuum and snapping them shut on the drop is the classic use.
+ * `beatBreath` (px, default 0) pumps the bars on every beat: a periodic twitch, leave it off.
  */
-export const Letterbox: React.FC<{open: number; ratio?: number; color?: string; beatBreath?: number; children?: React.ReactNode}> = ({open, ratio = 2.35, color = '#000', beatBreath = 6, children}) => {
+export const Letterbox: React.FC<{open: number; ratio?: number; color?: string; beatBreath?: number; children?: React.ReactNode}> = ({open, ratio = 2.35, color = '#000', beatBreath = 0, children}) => {
   const {width, height} = useVideoConfig();
   const beat = useBeat();
   const full = (height - width / ratio) / 2;
@@ -118,8 +118,15 @@ export const Bokeh: React.FC<{count?: number; colors?: string[]; seed?: number; 
   );
 };
 
-/** Radial speed lines / burst, for impacts and reveals. Lines are seeded wedges, re-shuffled on twos. */
-export const SpeedLines: React.FC<{count?: number; color?: string; inner?: number; cx?: number; cy?: number; seed?: number; hold?: number; opacity?: number}> = ({count = 70, color, inner = 0.32, cx = 0.5, cy = 0.5, seed = 3, hold = 2, opacity = 1}) => {
+/**
+ * Radial speed streaks for one impact or reveal (4-8 frames, never held).
+ *
+ * Default `mode="streak"`: thin, soft streaks of light that fade in from the subject outwards, blurred along
+ * the lens and screened over the picture. They read as motion in the optics, not as drawn shapes.
+ * `mode="ink"` is the old look (hard solid wedges re-shuffled on twos). On footage or painted art it reads as
+ * clip-art triangles (review fail F16): keep it for an all-print, all-ink passage with no figure art in frame.
+ */
+export const SpeedLines: React.FC<{count?: number; color?: string; inner?: number; cx?: number; cy?: number; seed?: number; hold?: number; opacity?: number; mode?: 'streak' | 'ink'}> = ({count = 70, color, inner = 0.32, cx = 0.5, cy = 0.5, seed = 3, hold = 2, opacity = 1, mode = 'streak'}) => {
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const theme = useTheme();
@@ -127,16 +134,46 @@ export const SpeedLines: React.FC<{count?: number; color?: string; inner?: numbe
   const R = Math.hypot(width, height);
   const X = cx * width;
   const Y = cy * height;
+  const p = (ang: number, rad: number) => `${X + Math.cos(ang) * rad},${Y + Math.sin(ang) * rad}`;
+  if (mode === 'ink') {
+    return (
+      <AbsoluteFill style={{pointerEvents: 'none', opacity}}>
+        <svg width={width} height={height}>
+          {Array.from({length: count}).map((_, i) => {
+            const a = ((i + hash2(i, seed + k)) / count) * Math.PI * 2;
+            const wdt = 0.004 + hash2(i, seed + k + 50) * 0.014;
+            const r0 = (inner + hash2(i, seed + k + 9) * 0.25) * height;
+            return <polygon key={i} points={`${p(a, r0)} ${p(a - wdt, R)} ${p(a + wdt, R)}`} fill={color ?? theme.palette.ink} />;
+          })}
+        </svg>
+      </AbsoluteFill>
+    );
+  }
+  const lum = (h: string) => { const [r, g, b] = hexToRgb(h); return 0.3 * r + 0.59 * g + 0.11 * b; };
+  const light = color ?? (lum(theme.palette.base) > lum(theme.palette.ink) ? theme.palette.base : theme.palette.ink);
+  const id = `kvs-streak-${seed}`;
+  const u = height / 1080;
   return (
-    <AbsoluteFill style={{pointerEvents: 'none', opacity}}>
+    <AbsoluteFill style={{pointerEvents: 'none', opacity, mixBlendMode: 'screen'}}>
       <svg width={width} height={height}>
-        {Array.from({length: count}).map((_, i) => {
-          const a = ((i + hash2(i, seed + k)) / count) * Math.PI * 2;
-          const wdt = 0.004 + hash2(i, seed + k + 50) * 0.014;
-          const r0 = (inner + hash2(i, seed + k + 9) * 0.25) * height;
-          const p = (ang: number, rad: number) => `${X + Math.cos(ang) * rad},${Y + Math.sin(ang) * rad}`;
-          return <polygon key={i} points={`${p(a, r0)} ${p(a - wdt, R)} ${p(a + wdt, R)}`} fill={color ?? theme.palette.ink} />;
-        })}
+        <defs>
+          <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx={X} cy={Y} r={R * 0.75}>
+            <stop offset={Math.min(0.9, (inner * height) / (R * 0.75))} stopColor="#000" />
+            <stop offset="1" stopColor="#fff" />
+          </radialGradient>
+          <mask id={`${id}-m`}><rect width={width} height={height} fill={`url(#${id}-g)`} /></mask>
+          <filter id={`${id}-b`}><feGaussianBlur stdDeviation={1.6 * u} /></filter>
+        </defs>
+        <g mask={`url(#${id}-m)`} filter={`url(#${id}-b)`} stroke={light} strokeLinecap="round">
+          {Array.from({length: count}).map((_, i) => {
+            const a = ((i + hash2(i, seed + k)) / count) * Math.PI * 2;
+            const r0 = (inner + hash2(i, seed + k + 9) * 0.3) * height;
+            const r1 = r0 + (0.35 + 0.65 * hash2(i, seed + k + 21)) * R;
+            const [x0, y0] = p(a, r0).split(',');
+            const [x1, y1] = p(a, r1).split(',');
+            return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} strokeWidth={(0.8 + hash2(i, seed + k + 50) * 2.6) * u} opacity={0.25 + 0.6 * hash2(i, seed + k + 77)} />;
+          })}
+        </g>
       </svg>
     </AbsoluteFill>
   );

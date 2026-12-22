@@ -55,4 +55,4 @@ Positive / negative example:
 - Alternate two hero poses or cutout/clip between cuts for extra change.
 - **A run that spells a line** (one word or syllable per cut) has 7–8 frames per word, so each word stands whole on a flat ground: the hero may cover part of one letter, never two. Tear, hang, pixelate and cascade the *picture*, not the word; no edge halftone or overlay over a label.
 - **A small face needs help** in the cell styles: under ~20 cells wide it turns into a blank disc. Smaller cell, local contrast, and the thin ink of eyes and brows wins its cell (`ClipFx mode="ascii" local={1.2}`). A one-frame `duotone` impact burns a `stencil` face away: give that one frame `lineart`.
-- Component: `<StyleFlashCutter source cuts cutFrames>`; `cutFrames` from `cutsBetween(sheet, f0, f1, 0.5)`.
+- Component: `<PosterFlashRun arts cutFrames order copy>` (each cut a finished poster with its own ground, type and a readable face; `engine/ARSENAL.md`); `cutFrames` from `cutsBetween(sheet, f0, f1, 0.5)`. `StyleFlashCutter` (one shader on a flat ground) is for dossier-track texture passes without a character.

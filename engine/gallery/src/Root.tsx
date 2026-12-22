@@ -4,6 +4,7 @@
 import React from 'react';
 import {AbsoluteFill, Composition, Sequence, useCurrentFrame} from 'remotion';
 import {
+  CineStage3D, GlassGlyphRain, LightCoreAstrolabe, MirrorLightTunnel,
   BeatProvider, Bokeh, Ease, FormulaField, Grain, gridSheet, GroundPlate, Halo, img, ImpactFrames, ImpactTitle, IsoCubeFlip, Letterbox,
   node, ParametricSculpture, PolygonTunnel, prog, RadarDossierCard, SandwichStage, SandwichText, ShaderLayer, Shake, SlantPanels, SpeedLines,
   speedRamp, Stage3D, StyleFlashCutter, SymbolVoxelCloud, TacticalHUD, Theme, ThemeProvider, TickerBand, useImageTexture, vid, VoronoiShatter, defaultFonts, cutsBetween,
@@ -111,9 +112,39 @@ const Shatter: React.FC<{f: number}> = ({f}) => {
   return <><GroundPlate mode="dots" /><Stage3D camera={{position: [0, 0, 6.2]}} lights={false}><VoronoiShatter progress={Math.max(0, (f - 8) / 37)} map={map} impact={[0.4, 0.5]} /></Stage3D></>;
 };
 
+
+// Cinema-grade 3D (cine.tsx): one composition per part, so `kvs.mjs frames gallery Cine 20,75,130` gives the three looks.
+const CINE = 60;
+const CineReel: React.FC = () => {
+  const f = useCurrentFrame();
+  const k = Math.floor(f / CINE);
+  const t = (f % CINE) / CINE;
+  const e = Ease.expoOut(t);
+  const gold = '#d6a756';
+  return (
+    <AbsoluteFill style={{background: '#030305'}}>
+      {k === 0 ? (
+        <CineStage3D camera={{position: [2.6 - e * 0.9, -3.4 + e * 0.6, 7.6 - e * 0.8], lookAt: [0.2, 0, 0], fov: 38}} env={{rim: '#5fd2ff'}} bloom={{strength: 0.5, radius: 0.6, threshold: 1}} dof={{focus: 8.3 - e * 0.7, aperture: 0.0022, maxblur: 0.007}}>
+          <LightCoreAstrolabe metal={gold} metal2="#aeb6c0" core="#ffd9a6" open={Ease.quartOut(Math.min(1, t * 1.4))} spin={speedRamp(t) * 1.4} needle={speedRamp(t) * 0.8} scale={-speedRamp(t) * 0.5} coreGain={1 + e * 0.5} rayTurn={t * 0.3} />
+        </CineStage3D>
+      ) : k === 1 ? (
+        <CineStage3D camera={{position: [0, 0, 8], lookAt: [0, 0, 0], fov: 42}} env={{rim: '#7fe0ff', key: '#eaf6ff'}} exposure={1.3} bloom={{strength: 0.6, radius: 0.7, threshold: 1}} dof={{focus: 6.5, aperture: 0.003, maxblur: 0.012}}>
+          <GlassGlyphRain position={[0, 0, 5]} count={110} area={[15, 9, 14]} size={0.95} symbols={['∑', '∂', 'λ', '∮', 'π', '守', '飞', '∇', 'ψ', '≈', 'Δ', '∞']} fall={speedRamp(t) * 5} tumble={speedRamp(t) * 2.2} burst={Math.max(0, (t - 0.72) / 0.28)} />
+        </CineStage3D>
+      ) : (
+        <CineStage3D camera={{position: [0.25, -0.2, 1], lookAt: [0, 0, -30], fov: 62, roll: t * 0.25}} haze={0.035} bloom={{strength: 0.55, radius: 0.6, threshold: 1}}>
+          <MirrorLightTunnel sides={6} metal={gold} lights={['#ffd27a', '#fff3d6', '#ff9a3d']} core="#fff0c8" travel={Ease.expoInOut(t) * 26} />
+        </CineStage3D>
+      )}
+      <Grain />
+    </AbsoluteFill>
+  );
+};
+
 export const Root: React.FC = () => (
   <>
     <Composition id="Gallery" component={() => <Segments theme={themes[0]} />} width={1920} height={1080} fps={FPS} durationInFrames={SEG * 12} />
     <Composition id="GalleryB" component={() => <Segments theme={themes[1]} />} width={1920} height={1080} fps={FPS} durationInFrames={SEG * 12} />
+    <Composition id="Cine" component={CineReel} width={1920} height={1080} fps={FPS} durationInFrames={CINE * 3} />
   </>
 );

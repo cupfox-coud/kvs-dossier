@@ -5,6 +5,9 @@
  "frames": 990,
  "bpm": 120,
  "figurative": true,
+ "track": "dossier",
+  "ending": "dossier_card",
+  "ending_reason": "dossier-track demo: the subject is itself an archive record (a sounding log), so the film lands on its data sheet",
  "beat_notes": "15 frames per beat, 60 per bar. Beats on multiples of 15. Lift at f240, vacuum f453-480, DROP at f480, landing impact at f840.",
  "acts": [
   {

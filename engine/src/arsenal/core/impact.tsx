@@ -60,7 +60,11 @@ export const ImpactFrames: React.FC<{
   return <AbsoluteFill style={{background: color, opacity: d === 0 ? 1 : 0.6}}>{children}</AbsoluteFill>;
 };
 
-/** Zoom punch value for a list of hits: 1 + amount on the hit, settling fast. Multiply into a scale. */
+/**
+ * Zoom punch value for a list of hits: 1 + amount on the hit, settling fast. Multiply into a scale.
+ * For one or two physical impacts in a film. Never feed it every beat: a held picture that pumps on
+ * each beat is review fail F13.
+ */
 export const punch = (frame: number, at: number[], amount = 0.08, decay = 0.35) => {
   let v = 0;
   for (const h of at) if (frame >= h) v = Math.max(v, Math.exp(-decay * (frame - h)));

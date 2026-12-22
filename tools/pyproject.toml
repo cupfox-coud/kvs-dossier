@@ -11,7 +11,9 @@ dependencies = [
   "pillow>=10.0",
   "opencv-python-headless>=4.9",
   "rembg>=2.0.60",
-  "onnxruntime>=1.18",
+  "moderngl>=5.11",
+  # GPU build: CUDA + cuDNN come as wheels (no system install). asset_prep.py falls back to CPU by itself.
+  "onnxruntime-gpu[cuda,cudnn]>=1.20",
 ]
 
 [tool.uv]

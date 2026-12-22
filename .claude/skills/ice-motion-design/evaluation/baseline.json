@@ -1,0 +1,12 @@
+{
+  "accel_center": 0.10086,
+  "accel_upper": 0.51264,
+  "accel_stem": 0.50911,
+  "accel_lower": 0.60028,
+  "samples": 447,
+  "blocked_pixels_changed": 0,
+  "visible_pixels_changed": 6500,
+  "max_leak": 0,
+  "base_contrast_median": 191.0,
+  "looks": 5
+}

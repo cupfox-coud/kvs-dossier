@@ -1,0 +1,4 @@
+﻿This skill package originates from Howard Xu (novahanser / https://github.com/novahanser/ai-motion-creation)
+and is integrated into kvs-dossier under the MIT License with direct permission from the author.
+See the repository root LICENSE (MIT) and NOTICE.md for full attribution.
+

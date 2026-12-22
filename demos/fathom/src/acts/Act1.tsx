@@ -324,7 +324,7 @@ const Shot1B: React.FC<{f: number; t: {cut: number; formed: number; swap: number
           <VoxelWord key="latin" {...vox} {...WORD} relief={relief} raise={raiseA} text="FATHOM" weight={400} family={theme.fonts.display} tracking={0.03} assemble={asmA} spread={13} colors={voxA} seed={2} />
         )}
       </Stage3D>
-      <SpeedLines count={84} color={P.base} inner={0.62 - 0.3 * dive} opacity={0.5 * dive + 0.35 * burst} seed={6} />
+      <SpeedLines count={84} color={P.base} inner={0.62 - 0.3 * dive} opacity={0.5 * dive + 0.35 * burst} seed={6} mode="ink" />
 
       {/* Z-front: neat-line, racing tapes, read-outs */}
       <NeatLine frame={f} start={t.cut - 30} shift={travel * 40} />

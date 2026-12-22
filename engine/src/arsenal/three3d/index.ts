@@ -7,3 +7,4 @@ export * from './PolygonTunnel';
 export * from './VoronoiShatter';
 export * from './IsoCubeFlip';
 export * from './FormulaField';
+export * from './cine';

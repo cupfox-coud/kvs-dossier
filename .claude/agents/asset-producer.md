@@ -21,9 +21,9 @@ Commands below are in the local form.
 
 | Role | What you generate | Hard rules |
 |---|---|---|
-| A `HERO_CUTOUT` | Subject alone on a clean, flat, high-contrast ground | Whole subject in frame, no cropped limbs/edges; **never** a 16:9 finished scene; then `asset_prep.py cutout` → transparent PNG, QC must be PASS |
-| B `PLATE_OR_TEX` | Empty scene, texture, macro detail | No protagonist in it; leave the space the layout needs |
-| C `TK66_CLIP` | First frame (image) → TK66 → 1.2–3.5 s slice | Only for organic motion code cannot fake; conform with `asset_prep.py video`; never ships without the 2 code enhancements the storyboard lists |
+| A `HERO_CUTOUT` / `SPLIT_CELS` | Subject alone on a clean, flat, high-contrast ground — or layered native-res transparent split-part cels (`positions.json` with `rect`, `pivot`, `asset` for `gl_engine` `PuppetRig` Z-interleaving) | Whole subject in frame, no cropped limbs/edges; **never** a 16:9 finished scene; then `asset_prep.py cutout` → transparent PNG, QC must be PASS |
+| B `PLATE_OR_TEX` | Unified editorial illustration series, empty atmospheric scenes, paper/material plates, macro emblems, decorative artifacts (6–10 cohesive plates for any showcase/concept PV ≥ 15 s) | Style-locked palette & linework across the series; leave clear quiet space for editorial type & Z-sandwich layering |
+| C `TK66_CLIP` | First frame (image) → TK66 → 1.2–3.5 s slice | Only for organic motion code cannot fake; conform with `asset_prep.py video`; never played bare with a caption; joined to the film by the fusion the storyboard lists (`knowledge/05` §4) |
 | D `CODE_NATIVE` | Nothing: that is the act-builders' work | — |
 
 File names carry the role: `hero_<id>.png`, `plate_<id>.jpg`, `tex_<id>.jpg`, `clip_<id>.mp4`, all under `<film>/public/`. Raw generations go to `<film>/raw/` and are never overwritten (add `_v2`, `_v3`).
@@ -47,7 +47,14 @@ uv run --project tools python tools/asset_prep.py cutout <film>/raw/hero_x.png <
 uv run --project tools python tools/asset_prep.py video  <film>/raw/clip_x.mp4 <film>/public/clip_x.mp4 --fps <film fps> --size 1920x1080 --start S --dur D
 uv run --project tools python tools/asset_prep.py plate  <film>/raw/plate_x.png <film>/public/plate_x.jpg
 ```
-Open every result yourself (`Read` the PNG or a frame; pull it first in the remote mirror) before reporting. A cutout whose QC is FAIL, whose edge is haloed, or whose subject is cropped is regenerated (new version file), not passed on. For a clip, look at 3 frames across the slice and choose `--start/--dur` so the slice is the most alive 1.2–3.5 s.
+Open every result yourself (`Read` the PNG or a frame; pull it first in the remote mirror) before reporting. **Mandatory Art-Plate Cohesion Sheet:** Once the Role A/B series is generated, build `<film>/raw/plates_sheet.jpg` (`uv run --project tools python tools/sheet.py <film>/raw 4 480`) and inspect it visually before compositing — confirm unified style, ink ramp, and silhouette quality across every plate. A cutout whose QC is FAIL, whose edge is haloed, or whose subject is cropped is regenerated (new version file), not passed on. For a clip, look at 3 frames across the slice and choose `--start/--dur` so the slice is the most alive 1.2–3.5 s.
+
+## Moving foregrounds and rendered set pieces (no credits)
+
+- For every clip the storyboard uses in a hero shot, also deliver its moving foreground: `uv run --project tools python tools/asset_prep.py matte-video <film>/raw/<clip>.mp4 <film>/public/<name> --start <s> --dur <s> --bg` (**always add `--seq` for `gl_engine` films** or when the director will time-ramp it, so `<name>_fg_seq/` RGBA frames load cleanly into `MediaBank`). It runs on the GPU and prints the provider and the time; a CPU fallback means minutes per second of footage: say so in your report. `Read` the `_fg.sheet.jpg` and check hair and blade edges.
+- Cap ad-hoc asset-patching retries at **1–2 targeted passes** (never write dozens of throwaway pixel-surgery scripts; adjust `asset_prep.py` flags or regenerate cleanly).
+- For every shot marked `engine: blender`: `uv run --project tools python tools/blender_render.py <scene> --out <film>/public/<name> --base --ink --primary --accent --seconds --symbols ...` (add `--transparent` when compositing over `gl_engine` layers). Render stills first (`--frames 10,40`), `Read` them, then the clip once. Night scenes take the dark colour as `--base`.
+- List both kinds in `assets.json` (`role: TK66_CLIP` with `matte` files; `role: CODE_NATIVE, engine: blender`).
 
 ## TK66
 

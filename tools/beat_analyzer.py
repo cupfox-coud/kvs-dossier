@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""beat_analyzer.py : any BGM -> beats.json (BPM, beats, bars, drum hits, vacuums, drops, sections).
+"""beat_analyzer.py : any BGM -> beats.json (BPM, beats, bars, drum hits, true vacuums, drops, sections, energy per second).
 
     uv run --project tools python tools/beat_analyzer.py <audio> -o <film>/beats.json [--fps 30]
         [--bpm 120]          force the tempo (otherwise detected)
@@ -8,6 +8,10 @@
         [--plot <film>/audit/beats.png]                  energy curve with every mark drawn on it
 
 Every time value is also given as a composition frame `f` at --fps, so code never converts.
+Music energy (see music_energy.py): `energy_by_sec` (loudness 0..1), `drive_by_sec` (loudness or drum density,
+whichever is higher), `section_by_sec` and `segments` with the labels intro / verse / build / true_vacuum / drop /
+bridge / outro. `vacuums` lists TRUE vacuums only: loudness under half of the level before it and the drums gone.
+A build with the bass cut and a roll is not a vacuum. The picture's density follows `drive`.
 The film reads this file through <BeatProvider>/useBeat(); all cuts must sit on these frames.
 """
 from __future__ import annotations
@@ -18,6 +22,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
+
+from music_energy import music_curve
 
 for _s in (sys.stdout, sys.stderr):  # same output in every Windows shell, with or without PYTHONUTF8
     _s.reconfigure(encoding="utf-8", errors="replace")
@@ -214,8 +220,8 @@ def analyse(path: str, fps: int, bpm: float | None, start: float, dur: float | N
             sections[-1] = {**sct, "t1": round(t, 3), "f1": int(round(t * fps)), "energy": round(mean_e(sct["t0"], t), 3)}
             sections.append({"name": f"{len(sections) + 1:02d}-landing", "t0": round(t, 3), "t1": sct["t1"], "f0": int(round(t * fps)), "f1": sct["f1"], "energy": round(mean_e(t, sct["t1"]), 3)})
 
-    return {
-        "version": 1,
+    sheet = {
+        "version": 2,
         "source": Path(path).name,
         "offset": start,
         "duration": round(duration, 4),
@@ -231,15 +237,22 @@ def analyse(path: str, fps: int, bpm: float | None, start: float, dur: float | N
         "drops": drops,
         "sections": sections,
     }
+    curve = music_curve(sheet)
+    drive = np.asarray(curve["drive"])
+    # a vacuum is a hole in loudness AND in the drums: a quiet build that still drives is not one
+    sheet["vacuums"] = [v for v in vacuums if float(drive[int(v["t0"] / e_hop):max(int(v["t0"] / e_hop) + 1, int(v["t1"] / e_hop))].mean()) < 0.45]
+    for k in ("energy_by_sec", "drive_by_sec", "section_by_sec", "segments"):
+        sheet[k] = curve[k]
+    return sheet
 
 
 def storyboard_skeleton(sheet: dict) -> dict:
     """Bar-aligned act skeleton. The director fills subject, roles and arsenal parts; frames are fixed."""
     arc = {"intro": "ACT I  hook: code-native sculpture / symbol field, low density, one accent hit",
-           "build": "ACT II build: sandwich hero shots + TK66 slices with 2 code enhancements each, cut rate rising",
-           "vacuum": "VACUUM: drop the energy. One held image, letterbox closing, near silence. No new elements",
+           "build": "build: hero shots and the most alive clip slices, cut rate rising with the drive curve",
+           "vacuum": "TRUE VACUUM (the only one in the film, <= 1.5 s): one held image, letterbox closing. No new elements",
            "drop": "ACT III drop: impact frames, 5-9 multi-style flash cuts, lens transitions, densest motion",
-           "lift": "ACT II lift: first full-energy passage; sandwich hero shots, a TK66 slice with 2 code enhancements",
+           "lift": "lift: first full-energy passage; sandwich hero shots and clip slices, densest motion so far",
            "landing": "ACT V  landing: high-density dossier card / title lockup, held 3 s+ with micro-drift"}
     acts = []
     for s in sheet["sections"]:
@@ -248,11 +261,15 @@ def storyboard_skeleton(sheet: dict) -> dict:
         acts.append({
             "id": s["name"], "f0": s["f0"], "f1": s["f1"], "seconds": round((s["f1"] - s["f0"]) / sheet["fps"], 2),
             "energy": s["energy"], "bars": [b["index"] for b in bars], "intent": arc.get(kind, arc["build"]),
-            "shots": [{"id": f"{s['name']}-s1", "f0": s["f0"], "f1": s["f1"], "role": "TODO CODE_NATIVE | SANDWICH | TK66_CLIP+2 | FLASH | CARD",
+            "shots": [{"id": f"{s['name']}-s1", "f0": s["f0"], "f1": s["f1"], "role": "TODO CODE_NATIVE | SANDWICH | TK66_CLIP | FLASH | CARD",
                        "assets": [], "arsenal": [], "cut_on": "bar", "notes": "TODO"}],
         })
     return {"version": 1, "fps": sheet["fps"], "frames": sheet["frames"], "bpm": sheet["bpm"],
-            "ratio_gate": {"code_native_plus_sandwich_plus_shader": [0.5, 0.7], "tk66_share": [0.25, 0.45], "max_naked_tk66_seconds": 3.5},
+            "track": "TODO character | dossier",
+            "ending": "TODO action_title | afterglow | cutoff | dossier_card (knowledge/01 section 7; dossier_card also needs ending_reason)",
+            "ratio_gate": {"character": {"organic_motion": [0.45, 0.65], "code_highlights": [0.35, 0.55]}, "dossier": {"code": [0.5, 0.7], "tk66": [0.25, 0.45]},
+                           "max_seconds": "11 + 4 x clips + 4 x cutouts (+2 per independent scene plate)"},
+            "music": {"energy_by_sec": sheet.get("energy_by_sec"), "drive_by_sec": sheet.get("drive_by_sec"), "section_by_sec": sheet.get("section_by_sec")},
             "acts": acts}
 
 
@@ -272,6 +289,10 @@ def plot(sheet: dict, out: str) -> None:
     e = sheet["energy"]["values"]
     pts = [(x(i * sheet["energy"]["hop"]), H - 40 - int(v * (H - 110))) for i, v in enumerate(e)]
     d.line(pts, fill="#7fd1ff", width=2)
+    dv = music_curve(sheet)
+    d.line([(x(i * dv["hop"]), H - 40 - int(v * (H - 110))) for i, v in enumerate(dv["drive"])], fill="#ffb347", width=1)  # drive
+    for s in dv["segments"]:
+        d.text((x(s["t0"]) + 2, 62), s["label"], fill="#ffb347")
     for b in sheet["beats"]:
         d.line([x(b["t"]), H - 30, x(b["t"]), H - (10 if b["beat"] == 0 else 22)], fill="#ffffff" if b["beat"] == 0 else "#6b7280", width=2 if b["beat"] == 0 else 1)
     for o in sheet["onsets"]:
